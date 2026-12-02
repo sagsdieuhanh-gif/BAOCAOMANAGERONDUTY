@@ -1,3 +1,7 @@
+## V3.48 – Khôi phục ngày làm việc, xác nhận lưu và mobile
+
+Lịch LB tự lưu qua RPC và đọc lại snapshot Lần 1; sau khi xác nhận, đồng bộ workspace và mở báo cáo. Ghi nhớ ngày và màn hình làm việc theo tài khoản trên trình duyệt. Giữ nguyên dữ liệu phòng; lưu phòng kiểm tra lại xác nhận trên máy chủ, bảo vệ thao tác đang lưu. Sửa lỗi mất panel khi đổi ngày và kết quả tải sai thứ tự. Mobile ≤600px dùng menu dọc thu gọn, nội dung toàn chiều rộng, font ô nhập tối thiểu 16px; desktop/tablet giữ menu bên trái. Báo cáo rộng cuộn trong vùng xem, không làm tràn trang. File Excel không đúng mẫu LB vẫn cần duyệt thủ công, Lần 2 vẫn cần duyệt.
+
 ## V3.47 – Tên file báo cáo theo ngày khai thác
 
 Word/PDF có tên DỰ BÁO KHAI THÁC NGÀY DD.MM.YYYY.docx/pdf, lấy ngày khai thác từ bản xem trước đúng lịch bay đã chọn, không dùng ngày hiện tại. Lần 1/Lần 2 vẫn ghi trong báo cáo; tên file không thêm hậu tố lần. Sửa hai kiểm thử phát hành V3.46 còn ràng buộc cách đặt tên/cache cũ.

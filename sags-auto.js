@@ -73,7 +73,12 @@
       p_sheet:'LB',p_hash:sha,p_payload:sags.payload
     });
     if(error)throw error;
+    const saved=await sb.from('ops_forecast_snapshots').select('payload,source_filename').eq('service_date',meta.service_date).eq('revision',1).maybeSingle();
+    if(saved.error||!saved.data?.payload?.flights?.length)throw Error('Máy chủ chưa xác nhận bản Lần 1. Hãy đồng bộ lại hoặc chọn lại file; không coi là đã lưu. '+(saved.error?.message||''));
+    if(saved.data.payload.flights.length!==sags.payload.flights.length)throw Error('Số hồ sơ bản Lần 1 đã lưu khác file đang nhập. Không ghi đè bản gốc; kiểm tra lịch đã lưu.');
+    managerRememberDate();
     await load();
+    await window.SagsWorkspaceV300?.refresh?.();
     const details=sags.issues.map(x=>'<li>'+esc(x)+'</li>').join('');
     $('exDiff').innerHTML='<div class="quickTags"><span class="quickTag">Đến: <b>'+stats.arrival_count+'</b></span>'+
       '<span class="quickTag">Đi: <b>'+stats.departure_count+'</b></span>'+
@@ -95,6 +100,7 @@
       ' chuyến chưa ghép. <button id="autoImportBack">XEM ĐỐI CHIẾU</button>';
     $('autoImportBack').onclick=()=>switchTab('sources');
     switchTab('radar');renderRadar();
+    window.SagsWorkspaceV300?.go?.('report');
     return true;
   }
   // Capture intercepts the existing generic form importer; only known SAGS LB files auto-save.
@@ -103,7 +109,7 @@
     ev.stopImmediatePropagation();
     const file=input.files?.[0];
     if(!file||busy)return;
-    busy=true;
+    busy=true;const endWrite=managerBeginWrite();
     try{
       const handled=await oneClick(file);
       if(!handled){
@@ -115,10 +121,10 @@
       const detail=message.includes('INVALID_FLIGHT_ROW')?
         'Máy chủ không chấp nhận một hồ sơ chuyến bay. Kiểm tra số hiệu và giờ STA/STD, nhất là dấu ngày hôm sau (+).':
         message;
-      tell('Không tự lưu được: '+detail+' Cơ sở dữ liệu không bị ghi nửa chừng.',true);
+      tell('Không tự lưu được: '+detail+' Hãy kiểm tra trạng thái bản Lần 1 trên máy chủ trước khi thoát.',true);
       // Allow choosing the same corrected file again.
       input.value='';
     }
-    finally{busy=false;}
+    finally{busy=false;endWrite();}
   },true);
 })();

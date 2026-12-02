@@ -32,3 +32,10 @@ assert.ok(js.includes('v300-cta')&&js.includes('XEM BÁO CÁO TGĐ'),
 assert.ok(readme.includes(release)&&readme.includes('bên trái'),
   'README tracks latest release and sidebar workflow');
 console.log('PASS V3.10: sidebar left and workspace right on PC, tablet and mobile; stacked phone navigation, exports/CTA retained');
+
+assert.ok(js.includes('data-v300-command="mobile-menu"')&&css.includes('.v348-menu-open #v300Nav'));
+assert.ok(css.includes('@media screen and (max-width:600px)'));
+assert.ok(js.includes('function draftReset(){parkNative();'),'Date changes must not delete mounted legacy source panels');
+assert.ok(js.includes('ticket!==serial||day!==date()'));
+assert.ok(index.includes('managerRestoreDate();await load()'));
+assert.ok(js.includes('stateDay!==date()'));

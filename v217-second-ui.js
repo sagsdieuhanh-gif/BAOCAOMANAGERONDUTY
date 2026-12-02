@@ -90,7 +90,7 @@
    if(blockers.length)return alert('Chưa đủ điều kiện lưu Lần 2:\n- '+blockers.slice(0,8).join('\n- '));
    if($('day')?.value!==parsed.meta.service_date)return alert('Ngày đang chọn khác ngày của file; vui lòng đọc lại Excel.');
    if(!confirm('Xác nhận lưu LẦN 2 cho '+parsed.meta.service_date+'? Bản Lần 1 được giữ nguyên; lịch hiện hành sẽ nhận dữ liệu mới đã đối chiếu.'))return;
-   const b=$('v217Approve'),state=$('v217State');busy=true;if(b)b.disabled=true;
+   const b=$('v217Approve'),state=$('v217State');busy=true;if(b)b.disabled=true;const endWrite=managerBeginWrite();
    try{
      if(state)state.textContent='Đang lưu Lần 2…';
      const p=parsed.payload;
@@ -114,6 +114,7 @@
        .eq('service_date',parsed.meta.service_date).eq('revision',2).maybeSingle();
      if(saved.error||!saved.data?.payload?.flights?.length)throw Error(
        'Máy chủ chưa xác nhận đã có bản Lần 2 để xuất báo cáo. '+(saved.error?.message||'Vui lòng kiểm tra dữ liệu đã duyệt.'));
+     managerRememberDate();
      if(state)state.textContent='ĐÃ LƯU LẦN 2 · '+String(data?.status||'IMPORTED')+
        '. Đã xác nhận bản Lần 2 trên máy chủ; có thể xuất báo cáo.';
      if(typeof load==='function')await load();
@@ -124,7 +125,7 @@
      await window.SagsWorkspaceV300?.refresh?.();
      notice('Đã lưu và cập nhật báo cáo Lần 2 theo lịch mới; Lần 1 được giữ làm mốc đối chiếu.');
    }catch(e){if(state)state.textContent='CHƯA LƯU ĐƯỢC: '+e.message;alert('Không lưu được Lần 2: '+e.message);if(b)b.disabled=false;}
-   finally{busy=false}
+   finally{busy=false;endWrite();}
  }
  select.addEventListener('change',async ev=>{
    if(delegated){delegated=false;return;}

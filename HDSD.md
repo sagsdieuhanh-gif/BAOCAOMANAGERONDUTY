@@ -350,3 +350,7 @@ Xem báo cáo đúng ngày trước khi xuất. Bấm Word/PDF sẽ sử dụng 
 
 ## V3.47 – Tên file xuất
 Tên Word/PDF tự động là DỰ BÁO KHAI THÁC NGÀY DD.MM.YYYY theo ngày khai thác lịch bay. Dùng dấu chấm thay dấu gạch chéo để tên file hợp lệ. Nếu xuất lại cùng ngày, trình duyệt có thể thêm số thứ tự để tránh trùng file.
+
+
+## V3.48 – Lưu và khôi phục
+Nhập file LB đúng mẫu, chỉ thoát khi thông báo đã lưu và đọc lại được Lần 1. Ứng dụng lưu ngày/màn hình gần nhất theo tài khoản trên trình duyệt; dữ liệu nghiệp vụ nằm trên Supabase. Phòng bấm LƯU & XÁC NHẬN PHÒNG, đợi xác nhận đã lưu trên máy chủ. Nếu mạng lỗi, đồng bộ và kiểm tra trước khi nhập lại. Mobile mở MENU CHỨC NĂNG để chọn màn hình, bảng rộng vuốt ngang trong khung. Không tự lưu file Excel khác mẫu hoặc duyệt Lần 2.
