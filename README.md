@@ -1,3 +1,7 @@
+## V3.50 – Nhạc Christmas Dance 138 BPM
+
+Thay giai điệu sine đơn bằng bản phối dance Jingle Bells / Auld Lang Syne tự tổng hợp: kick, clap, bass, chuông, hợp âm và lead đa lớp; vào điệp khúc ngay, tăng cao trào nửa sau. Giữ tắt/bật, giới hạn âm lượng, dừng khi rời xe giao ca. Không thay đổi GIF, PDF hoặc số liệu.
+
 ## V3.49 – Xe giao ca Giáng sinh, nhạc lễ và GIF
 
 QA/IT mặc định 4 người T2–T7 (3 QA + 1 IT), 1 IT Chủ nhật ở 07:00 đi và 16:30 về; dữ liệu đã lưu ưu tiên. MĐ là quy ước, không phải bản ghi xác nhận. GIF thay PNG, giữ PDF; dây đèn và tuyết ở viền trên, số liệu tĩnh, nhạc Jingle Bells/Auld Lang Syne phát riêng trong web khi trình duyệt cho phép. Link #shuttle vào trực tiếp sau đăng nhập. Không thay đổi quyền xuất báo cáo.

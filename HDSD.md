@@ -358,3 +358,7 @@ Nhập file LB đúng mẫu, chỉ thoát khi thông báo đã lưu và đọc l
 
 ## V3.49 – Xe giao ca mùa lễ
 Mở XE GIAO CA hoặc link #shuttle. QA/IT có sẵn số mặc định ở 07:00 và 16:30 theo thứ; MĐ là mặc định, có thể nhập số khác và lưu. Nhạc lễ tự phát nếu được phép hoặc bắt đầu khi chạm màn hình; nút TẮT/BẬT NHẠC. Chỉ ĐH/ADMIN xuất GIF Giáng sinh hoặc PDF, tạm bỏ PNG. GIF không có âm thanh.
+
+
+## V3.50 – Nhạc lễ hội mới
+Nhạc không lời phối dance 138 BPM phát khi mở XE GIAO CA hoặc lần chạm đầu tiên nếu trình duyệt chặn tự phát. Nút TẮT/BẬT NHẠC giữ nguyên. GIF vẫn không chứa âm thanh.

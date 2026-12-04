@@ -6,16 +6,81 @@
  try{muted=localStorage.getItem('sags.shuttle.music')==='off';}catch{}
  function label(){const b=document.getElementById('v349MusicToggle');if(b){b.textContent=playing?'♫ TẮT NHẠC':'♫ BẬT NHẠC';b.setAttribute('aria-pressed',String(playing));}}
  function stop(){epoch++;playing=false;clearTimeout(timer);if(gain&&audio){try{gain.gain.setValueAtTime(0,audio.currentTime);gain.disconnect();}catch{}}gain=null;label();}
+ // V3.50: original dance arrangement of public-domain holiday melodies.
+ // 138 BPM, four-on-the-floor kick, clap, sleigh bells, syncopated bass,
+ // bright layered brass/pluck, rising fills and a full chorus from beat one.
+ const BPM=138,beat=60/BPM;
+ let noiseBuffer=null;
+ const hz=n=>440*2**((n-69)/12);
+ function envelope(at,length,peak,attack=.008,release=.07){
+  const env=audio.createGain(),p=env.gain,end=at+length;
+  p.setValueAtTime(.0001,at);
+  p.linearRampToValueAtTime(peak,at+Math.min(attack,length*.25));
+  p.exponentialRampToValueAtTime(Math.max(.0002,peak*.35),Math.max(at+length*.35,end-release));
+  p.exponentialRampToValueAtTime(.0001,end);
+  env.connect(gain);return env;
+ }
+ function tone(note,at,length,level,type='triangle',cut=2400,detune=0){
+  const o=audio.createOscillator(),filter=audio.createBiquadFilter(),env=envelope(at,length,level,.012,.09);
+  o.type=type;o.frequency.value=hz(note);o.detune.value=detune;
+  filter.type='lowpass';filter.frequency.setValueAtTime(cut,at);
+  filter.frequency.exponentialRampToValueAtTime(Math.max(150,cut*.42),at+length);
+  filter.Q.value=.65;o.connect(filter);filter.connect(env);
+  o.start(at);o.stop(at+length+.015);
+  o.onended=()=>{o.disconnect();filter.disconnect();env.disconnect();};
+ }
+ function noise(at,length,level,cut,type='highpass'){
+  if(!noiseBuffer){noiseBuffer=audio.createBuffer(1,Math.ceil(audio.sampleRate*.45),audio.sampleRate);const z=noiseBuffer.getChannelData(0);for(let i=0;i<z.length;i++)z[i]=Math.random()*2-1;}
+  const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),env=envelope(at,length,level,.004,.05);
+  src.buffer=noiseBuffer;filter.type=type;filter.frequency.value=cut;filter.Q.value=.65;
+  src.connect(filter);filter.connect(env);src.start(at);src.stop(at+length);
+  src.onended=()=>{src.disconnect();filter.disconnect();env.disconnect();};
+ }
+ function kick(at,accent=1){
+  const o=audio.createOscillator(),env=envelope(at,.22,.48*accent,.004,.13);
+  o.type='sine';o.frequency.setValueAtTime(145,at);o.frequency.exponentialRampToValueAtTime(43,at+.12);
+  o.connect(env);o.start(at);o.stop(at+.235);o.onended=()=>{o.disconnect();env.disconnect();};
+ }
+ function bell(note,at,level=.038){
+  tone(note,at,.18,level,'sine',6800);tone(note+12,at,.09,level*.44,'sine',9400);
+ }
  function play(run){
   if(!active||muted||run!==epoch||!gain)return;
-  const i=track++%2,beat=i?.46:.34;let at=audio.currentTime+.05;
-  for(const [pitch,d] of songs[i]){
-   const osc=audio.createOscillator(),env=audio.createGain(),len=d*beat;
-   osc.type='sine';osc.frequency.value=440*2**((pitch-69)/12);
-   env.gain.setValueAtTime(0,at);env.gain.linearRampToValueAtTime(.14,at+.02);env.gain.exponentialRampToValueAtTime(.001,at+len*.88);
-   osc.connect(env);env.connect(gain);osc.start(at);osc.stop(at+len);at+=len;
+  const i=track++%2,melody=songs[i],at=audio.currentTime+.08;
+  const duration=melody.reduce((n,x)=>n+x[1],0),bars=Math.ceil(duration/4),length=bars*4;
+  // Familiar festive harmony, voiced above the bass.
+  const chords=i?[[53,57,60],[53,57,60],[60,64,67],[53,57,60],[58,62,65],[53,57,60],[60,64,67],[53,57,60]]:
+    [[48,52,55],[48,52,55],[48,52,55],[43,47,50],[53,57,60],[48,52,55],[43,47,50],[48,52,55]];
+  const transpose=0;
+  for(let n=0;n<length;n++){
+   const time=at+n*beat,bar=Math.floor(n/4),chord=chords[bar%chords.length],root=chord[0]-12;
+   kick(time,n%4===0?1:.83);
+   if(n%2===1){noise(time,.14,.20,1350,'bandpass');noise(time+.017,.10,.09,3500);}
+   noise(time+beat*.5,.095,.095,7100);
+   noise(time+beat*.75,.035,.034,8500);
+   bell(91,time+beat*.5,.025);
+   // Offbeat bass makes the groove move without masking the tune.
+   tone(root,time+beat*.13,beat*.29,.15,'triangle',950);
+   tone(root+(n%4===3?12:0),time+beat*.55,beat*.36,.17,'sawtooth',650);
+   for(const note of chord){
+    tone(note+12,time+beat*.5,beat*.28,.045,'triangle',3700);
+    if(bar>=Math.floor(bars/2))tone(note+12,time+beat*.75,beat*.19,.028,'sawtooth',2800);
+   }
+   if(n%16===15){for(let k=0;k<4;k++)noise(time+k*beat/4,.065,.065+k*.018,1600+k*850,'bandpass');}
+   if(n%16===0){noise(time,.27,.12,6200);bell(84,time,.075);bell(91,time+.04,.045);}
   }
-  timer=setTimeout(()=>play(run),Math.max(100,(at-audio.currentTime+.8)*1000));
+  let pos=0;
+  for(const [pitch,d] of melody){
+   const t=at+pos*beat,len=Math.max(.065,d*beat*.91);
+   // Brass-like lead, octave sparkle and short echo: not the old sine beep.
+   tone(pitch+transpose,t,len,.15,'triangle',4800);
+   tone(pitch+transpose,t,len,.085,'sawtooth',2300,-7);
+   tone(pitch+12,t,Math.min(len,.17),.043,'sine',7500,5);
+   if(pos>=length/2)tone(pitch+12,t,len,.048,'triangle',5500,5);
+   if(d>=1)tone(pitch,t+beat*.36,Math.min(.18,len*.55),.018,'triangle',1900);
+   pos+=d;
+  }
+  timer=setTimeout(()=>play(run),Math.max(100,(at+length*beat-audio.currentTime-.04)*1000));
  }
  async function start(){
   if(!active||muted||playing||document.hidden)return;
@@ -24,7 +89,7 @@
   try{
    if(!audio)audio=new Audio();if(audio.state!=='running')await audio.resume();
    if(run!==epoch||!active||muted||document.hidden||audio.state!=='running')return;
-   gain=audio.createGain();gain.gain.value=.23;gain.connect(audio.destination);playing=true;label();play(run);
+   gain=audio.createGain();gain.gain.value=.68;const limiter=audio.createDynamicsCompressor();limiter.threshold.value=-17;limiter.knee.value=16;limiter.ratio.value=5;limiter.attack.value=.003;limiter.release.value=.13;gain.connect(limiter);limiter.connect(audio.destination);playing=true;label();play(run);
   }catch{}
  }
  function unlock(e){if(!e.target?.closest?.('#v349MusicToggle'))start();}
