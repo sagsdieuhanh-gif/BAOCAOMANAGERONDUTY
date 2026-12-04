@@ -362,3 +362,7 @@ Mở XE GIAO CA hoặc link #shuttle. QA/IT có sẵn số mặc định ở 07:
 
 ## V3.50 – Nhạc lễ hội mới
 Nhạc không lời phối dance 138 BPM phát khi mở XE GIAO CA hoặc lần chạm đầu tiên nếu trình duyệt chặn tự phát. Nút TẮT/BẬT NHẠC giữ nguyên. GIF vẫn không chứa âm thanh.
+
+
+## V3.51 – QA/IT và ảnh xe giao ca
+Tất cả giờ xe khác 07:00 đi và 16:30 về mặc định QA/IT = 0, kể cả giờ bổ sung. MĐ là quy tắc hiển thị, số đã lưu luôn ưu tiên. GIF lễ hội mới có chữ đậm trên nền sáng và chuyển động trong khu vực trang trí riêng, không che số liệu.

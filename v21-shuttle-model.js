@@ -71,14 +71,23 @@
  function isNextDay(min){return Number(min)>=1440;}
  function dayLabel(min){return isNextDay(min)?'NGÀY HÔM SAU':'TRONG NGÀY';}
  // Derived rule: do not write or overwrite historical user confirmations.
- function qaItDefaults(date,records=[]){
+ function qaItDefaults(date,records=[],additional=[]){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date||''))return [...records];
   const dt=new Date(date+'T00:00:00Z');
   if(!Number.isFinite(dt.getTime())||dt.toISOString().slice(0,10)!==date)return [...records];
-  const quantity=dt.getUTCDay()===0?1:4,out=[...records];
-  for(const [direction,departure_min] of [['NHA_CXR',420],['CXR_NHA',990]]){
-   if(!out.some(x=>x.unit==='QA_IT'&&x.direction===direction&&Number(x.departure_min)===departure_min&&Number(x.line_no||0)===0))
-    out.push({service_date:date,unit:'QA_IT',direction,departure_min,line_no:0,quantity,is_custom:false,rule_default:true});
+  const quantity=dt.getUTCDay()===0?1:4,out=[...records],slots=new Map();
+  const key=(direction,minute,line)=>direction+'|'+minute+'|'+line;
+  for(const x of [...defaults,...records,...additional]){
+   const direction=x.direction,minute=Number(x.departure_min),line=Number(x.line_no||0);
+   if(!['NHA_CXR','CXR_NHA'].includes(direction)||!Number.isInteger(minute)||minute<0||minute>2879||!Number.isInteger(line)||line<0||line>12||(direction==='CXR_NHA'&&minute===510))continue;
+   slots.set(key(direction,minute,line),{direction,departure_min:minute,line_no:line});
+   if(line>0)slots.set(key(direction,minute,0),{direction,departure_min:minute,line_no:0});
+  }
+  const stored=new Set(out.filter(x=>x.unit==='QA_IT').map(x=>key(x.direction,Number(x.departure_min),Number(x.line_no||0))));
+  for(const x of slots.values()){
+   if(stored.has(key(x.direction,x.departure_min,x.line_no)))continue;
+   const regular=x.line_no===0&&((x.direction==='NHA_CXR'&&x.departure_min===420)||(x.direction==='CXR_NHA'&&x.departure_min===990));
+   out.push({...x,service_date:date,unit:'QA_IT',quantity:regular?quantity:0,is_custom:x.line_no>0||!isDefault(x.direction,x.departure_min),rule_default:true});
   }
   return out;
  }

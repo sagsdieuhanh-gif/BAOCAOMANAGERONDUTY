@@ -122,18 +122,40 @@
   }
   put(257);if(bits)bytes.push(acc&255);return Uint8Array.from(bytes);
  }
- const colors=[];for(let r=0;r<6;r++)for(let g=0;g<6;g++)for(let b=0;b<6;b++)colors.push(r*51,g*51,b*51);
- for(let i=0;i<40;i++){const v=Math.round(i*255/39);colors.push(v,v,v);}
- const palette=Uint8Array.from(colors);
- function indices(rgba){const p=new Uint8Array(rgba.length/4);for(let i=0,j=0;i<rgba.length;i+=4,j++){
-  const r=rgba[i],g=rgba[i+1],b=rgba[i+2],a=Math.round(r/51)*51,c=Math.round(g/51)*51,d=Math.round(b/51)*51;
-  const avg=(r+g+b)/3,k=Math.round(avg*39/255),grey=Math.round(k*255/39);
-  p[j]=(r-grey)**2+(g-grey)**2+(b-grey)**2<(r-a)**2+(g-c)**2+(b-d)**2?216+k:(a/51)*36+(c/51)*6+d/51;
- }return p;}
- function encoder(width,height){
+ // Preserve precise brand colours and sample additional tones from the actual artwork.
+ const brand=['F5F3EE','FFFFFF','103E35','10352F','182D2A','52665F','C3A16B','E9D8B5','D6DFD9','E8F1EB','FBF2E3','965C24','A33B40','FFF7E3','D6B77B','8F7950','000000'];
+ const brandColors=brand.map(x=>[0,2,4].map(i=>parseInt(x.slice(i,i+2),16)));
+ function paletteFor(rgba){
+  const hist=new Uint32Array(32768);
+  for(let i=0;i<rgba.length;i+=4){const k=(rgba[i]>>3)*1024+(rgba[i+1]>>3)*32+(rgba[i+2]>>3);hist[k]++;}
+  const bins=[];for(let i=0;i<hist.length;i++)if(hist[i])bins.push(i);
+  bins.sort((a,b)=>hist[b]-hist[a]);
+  const colors=brandColors.map(x=>[...x]);
+  for(let i=0;i<32;i++){const v=Math.round(i*255/31);colors.push([v,v,v]);}
+  for(const k of bins){if(colors.length>=256)break;colors.push([Math.min(255,(k>>10)*8+4),Math.min(255,((k>>5)&31)*8+4),Math.min(255,(k&31)*8+4)]);}
+  while(colors.length<256)colors.push([0,0,0]);return Uint8Array.from(colors.flat());
+ }
+ const palette=paletteFor(new Uint8Array());
+ function indices(rgba,pal=palette){
+  const p=new Uint8Array(rgba.length/4),cache=new Int16Array(32768).fill(-1),exact=new Map();
+  for(let i=0;i<pal.length;i+=3)exact.set((pal[i]<<16)|(pal[i+1]<<8)|pal[i+2],i/3);
+  for(let i=0,j=0;i<rgba.length;i+=4,j++){
+   const r=rgba[i],g=rgba[i+1],b=rgba[i+2],rgb=(r<<16)|(g<<8)|b,hit=exact.get(rgb);
+   if(hit!==undefined){p[j]=hit;continue;}
+   const k=(r>>3)*1024+(g>>3)*32+(b>>3);let best=cache[k];
+   if(best<0){
+    let distance=Infinity;
+    const rr=Math.min(255,(r>>3)*8+4),gg=Math.min(255,(g>>3)*8+4),bb=Math.min(255,(b>>3)*8+4);
+    for(let n=0;n<pal.length;n+=3){const d=(rr-pal[n])**2+(gg-pal[n+1])**2+(bb-pal[n+2])**2;if(d<distance){distance=d;best=n/3;}}
+    cache[k]=best;
+   }
+   p[j]=best;
+  }return p;
+ }
+ function encoder(width,height,pal=palette){
   if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>65535||height>65535)throw Error('Kích thước GIF không hợp lệ.');
   const chunks=[],b=(...v)=>chunks.push(Uint8Array.from(v)),word=n=>[n&255,(n>>8)&255];
-  b(71,73,70,56,57,97,...word(width),...word(height),247,0,0);chunks.push(palette);
+  b(71,73,70,56,57,97,...word(width),...word(height),247,0,0);chunks.push(pal);
   b(33,255,11,78,69,84,83,67,65,80,69,50,46,48,3,1,0,0,0);
   return {frame(pixels,w,h,x=0,y=0,delay=15){
    if(w*h!==pixels.length||x<0||y<0||x+w>width||y+h>height)throw Error('Khung GIF không hợp lệ.');
@@ -143,27 +165,26 @@
  }
  async function makeGif(source,progress=()=>{}){
   const w=source.width,h=source.height;if(w*h>16000000)throw Error('Bảng quá dài để tạo GIF. Hãy xuất PDF.');
-  const out=encoder(w,h),full=source.getContext('2d');
-  out.frame(indices(full.getImageData(0,0,w,h).data),w,h,0,0,15);
-  const strip=document.createElement('canvas');strip.width=w;strip.height=Math.min(122,h);
-  const c=strip.getContext('2d',{willReadFrequently:true});
-  for(let f=0;f<18;f++){
-   c.drawImage(source,0,0,w,strip.height,0,0,w,strip.height);
-   // Decorative border only; header text, date and all data remain untouched.
-   for(let j=0;j<30;j++){
-    const x=20+j*(w-40)/29,y=9;
-    c.globalAlpha=.4+.6*(.5+.5*Math.cos((j-f)*.9));c.fillStyle=j%3===0?'#e8b654':j%3===1?'#fef9ea':'#80e4bd';
-    c.beginPath();c.arc(x,y,2.5+j%2,0,Math.PI*2);c.fill();
+  const full=source.getContext('2d'),rgba=full.getImageData(0,0,w,h).data,pal=paletteFor(rgba),out=encoder(w,h,pal);
+  out.frame(indices(rgba,pal),w,h,0,0,12);
+  // Animate only the reserved fir ornament. No report text or number is repainted.
+  const x=782,y=30,ww=184,hh=134,strip=document.createElement('canvas');strip.width=ww;strip.height=hh;
+  const c=strip.getContext('2d',{willReadFrequently:true}),frames=32;
+  for(let f=0;f<frames;f++){
+   c.drawImage(source,x,y,ww,hh,0,0,ww,hh);
+   for(let j=0;j<12;j++){
+    const px=8+(j*47)%168,py=7+(j*29+f*3.75)%120;
+    c.globalAlpha=.22+.55*(.5+.5*Math.sin((j*1.7+f/frames*Math.PI*2)));
+    c.fillStyle='#FFF7E3';c.beginPath();c.arc(px,py,1+j%2,0,Math.PI*2);c.fill();
    }
-   for(let j=0;j<30;j++){
-    const x=j%2===0?18+(j*13)%9:w-18-(j*13)%9,y=20+(j*37+f*6)%88;
-    c.globalAlpha=.5+.4*Math.sin((j+f)*.8)**2;c.fillStyle='#ffffff';
-    c.beginPath();c.arc(x,y,1+j%3,0,Math.PI*2);c.fill();
+   for(const [j,px,py] of [[0,92,13],[1,56,82],[2,127,102],[3,48,113]]){
+    const a=.18+.82*(.5+.5*Math.cos(f/frames*Math.PI*2+j*1.6)),len=3+5*a;
+    c.globalAlpha=a;c.strokeStyle='#E9D8B5';c.lineWidth=1.2;c.beginPath();c.moveTo(px-len,py);c.lineTo(px+len,py);c.moveTo(px,py-len);c.lineTo(px,py+len);c.stroke();
    }
-   c.globalAlpha=1;out.frame(indices(c.getImageData(0,0,w,strip.height).data),w,strip.height,0,0,15);
-   progress(Math.round((f+1)/18*100));await new Promise(resolve=>setTimeout(resolve,0));
+   c.globalAlpha=1;out.frame(indices(c.getImageData(0,0,ww,hh).data,pal),ww,hh,x,y,12);
+   progress(Math.round((f+1)/frames*100));await new Promise(resolve=>setTimeout(resolve,0));
   }
   return out.finish();
  }
- root.SagsShuttleFestiveV349={enter,leave,makeGif,_test:{lzw,indices,encoder}};
+ root.SagsShuttleFestiveV349={enter,leave,makeGif,_test:{lzw,indices,encoder,paletteFor}};
 })(typeof window!=='undefined'?window:globalThis);

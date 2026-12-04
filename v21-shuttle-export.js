@@ -9,7 +9,7 @@
  const UNIT_LABELS=['ĐH','PVHK','PVSĐ','QA & IT'];
  const missingUnits=row=>UNIT_LABELS.filter((_,i)=>!row.units[i]);
  function normalize(data,children=[],date=''){
-   data=model().qaItDefaults(date,data);
+   data=model().qaItDefaults(date,data,children);
    const getkey=x=>x.direction+'|'+x.departure_min+'|'+Number(x.line_no||0);
    const keys=new Map(model().defaults.map(x=>[getkey({...x,line_no:0}),{...x,line_no:0,is_custom:false}]));
    for(const x of [...data,...children].filter(z=>!(z.direction==='CXR_NHA'&&Number(z.departure_min)===510))){
@@ -71,11 +71,89 @@
    }
    return premiumArtPromise;
  }
+ // V3.51 — Premium editorial holiday report. Operational text is always static.
+ function drawHoliday(input,logo,season){
+   const W=1300,M=40,G=24,CW=(W-M*2-G)/2,top=232,rowH=155,step=165;
+   const rows=input.rows||[],go=rows.filter(x=>x.direction==='NHA_CXR'),back=rows.filter(x=>x.direction==='CXR_NHA');
+   const max=Math.max(go.length,back.length);if(max>65)throw Error('Quá nhiều mốc xe cho một ảnh.');
+   const bottom=top+max*step,H=bottom+89,canvas=document.createElement('canvas');
+   canvas.width=W;canvas.height=H;const c=canvas.getContext('2d');
+   if(!c)throw Error('Thiết bị không hỗ trợ xuất ảnh.');
+   const P={paper:'#F5F3EE',white:'#FFFFFF',green:'#103E35',dark:'#10352F',ink:'#182D2A',muted:'#52665F',gold:'#C3A16B',lightGold:'#E9D8B5',line:'#D6DFD9',pale:'#E8F1EB',warm:'#FBF2E3',orange:'#965C24',red:'#A33B40'};
+   function box(x,y,ww,hh,rr,fill,stroke){
+     c.beginPath();c.moveTo(x+rr,y);c.lineTo(x+ww-rr,y);c.quadraticCurveTo(x+ww,y,x+ww,y+rr);
+     c.lineTo(x+ww,y+hh-rr);c.quadraticCurveTo(x+ww,y+hh,x+ww-rr,y+hh);c.lineTo(x+rr,y+hh);
+     c.quadraticCurveTo(x,y+hh,x,y+hh-rr);c.lineTo(x,y+rr);c.quadraticCurveTo(x,y,x+rr,y);c.closePath();
+     if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=1.2;c.stroke();}
+   }
+   function text(value,x,y,size,color=P.ink,bold=false,align='left',maxWidth){
+     c.font=(bold?'700 ':'400 ')+size+'px Arial, sans-serif';c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';
+     if(maxWidth)c.fillText(String(value),x,y,maxWidth);else c.fillText(String(value),x,y);c.textAlign='left';
+   }
+   function line(x,y,x2,y2,color=P.line,width=1){c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();}
+   const date=name(input.date);
+   c.fillStyle=P.paper;c.fillRect(0,0,W,H);
+   box(20,20,W-40,154,14,P.green);
+   box(42,42,86,86,12,P.white);
+   const ratio=Math.min(69/logo.naturalWidth,69/logo.naturalHeight);
+   c.drawImage(logo,85-logo.naturalWidth*ratio/2,85-logo.naturalHeight*ratio/2,logo.naturalWidth*ratio,logo.naturalHeight*ratio);
+   text('SAGS CXR  /  GROUND SERVICES',150,46,15,P.lightGold,true);
+   text('XE GIAO CA',150,85,45,P.white,true);
+   text(season==='newyear'?'HAPPY NEW YEAR 2027':'MERRY CHRISTMAS  •  HAPPY NEW YEAR 2027',152,133,21,P.lightGold,true,'left',610);
+   // Elegant champagne fir confined to a reserved ornament zone.
+   const tx=874;
+   for(let k=0;k<4;k++){
+     const yy=49+k*22,ww=20+k*12;
+     line(tx,yy,tx-ww,yy+25,P.gold,2);line(tx,yy,tx+ww,yy+25,P.gold,2);
+   }
+   line(tx,137,tx,150,P.gold,2);line(tx-11,150,tx+11,150,P.gold,2);
+   c.fillStyle=P.lightGold;c.beginPath();c.arc(tx,43,4,0,Math.PI*2);c.fill();
+   box(978,43,254,108,10,P.dark,P.gold);
+   text('NGÀY KHAI THÁC',1105,68,15,P.lightGold,true,'center');
+   text(date,1105,109,32,P.white,true,'center');
+   line(40,181,1260,181,P.gold,2);
+   function heading(x,title,sub,count){
+     text(title,x,207,23,P.green,true,'left',CW-102);
+     text(sub+'  /  '+count+' MỐC',x+CW,207,12,P.muted,true,'right',110);
+   }
+   heading(M,'NHA TRANG → CAM RANH','ĐI',go.length);
+   heading(M+CW+G,'CAM RANH → NHA TRANG','VỀ',back.length);
+   function card(v,x,y){
+     const total=Number(v.total)||0,any=v.confirmed>0,complete=v.confirmed===UNITS.length,extra=!!(v.is_custom||Number(v.line_no||0)>0);
+     box(x,y,CW,rowH,10,extra?P.warm:P.white,P.line);
+     box(x+12,y+12,5,43,2,extra?P.gold:P.green);
+     text(model().clock(v.departure_min),x+28,y+35,37,P.ink,true);
+     if(extra)text('BỔ SUNG',x+164,y+35,13,P.orange,true);
+     text(any?String(total):'—',x+CW-24,y+31,39,P.green,true,'right');
+     text(any?'NGƯỜI':'CHƯA NHẬP',x+CW-24,y+58,12,P.muted,true,'right');
+     line(x+24,y+66,x+CW-24,y+66);
+     const band=(CW-48)/4;
+     for(let i=0;i<4;i++){
+       const u=v.units[i],xx=x+24+i*band;
+       text(UNIT_LABELS[i],xx,y+83,14,P.muted,true);
+       text(u?String(u.quantity):'—',xx,y+108,26,u?P.ink:P.muted,true);
+       if(u?.rule_default)text('MĐ',xx+43,y+108,11,P.muted,true);
+     }
+     const status=complete?(v.units.some(u=>u?.rule_default)?'ĐỦ 4/4 · CÓ MĐ':'ĐỦ 4/4 ĐƠN VỊ'):any?'TẠM TÍNH '+v.confirmed+'/4':'CHỜ 4 ĐƠN VỊ';
+     text(status,x+24,y+140,12,complete?P.green:any?P.orange:P.red,true);
+     const plan=any?model().suggestVehicles(total):null;
+     if(plan)text('GỢI Ý XE: '+plan.label,x+CW-24,y+140,12,P.green,true,'right',CW-238);
+   }
+   go.forEach((v,i)=>card(v,M,top+i*step));
+   back.forEach((v,i)=>card(v,M+CW+G,top+i*step));
+   line(M,bottom+5,W-M,bottom+5,P.gold,1.5);
+   const complete=rows.filter(x=>x.confirmed===UNITS.length).length;
+   text(rows.length+' MỐC XE  /  '+complete+' ĐỦ SỐ LIỆU  /  '+(rows.length-complete)+' CHỜ XÁC NHẬN',M,bottom+28,15,P.green,true);
+   text('MĐ: QA/IT mặc định • Gợi ý xe theo sức chứa; chưa xác nhận xe khả dụng.',M,bottom+55,14,P.muted);
+   text('SAGS  /  CXR',W-M,bottom+55,13,P.muted,true,'right');
+   return canvas;
+ }
  function draw(input,logo,overrideSeason,art){
    // V3.34: exactly the same event/window toggle as E-REPORT. Normal mode is intact.
    const season=overrideSeason||root.SagsFestiveThemeV337?.currentSeason?.()||'';
    const festive=season==='christmas'||season==='newyear';
    if(!logo||!logo.naturalWidth)throw Error('Chưa có logo SAGS để xuất bảng xe giao ca.');
+   if(festive)return drawHoliday(input,logo,season);
    const rows=input.rows||[];
    const go=rows.filter(x=>x.direction==='NHA_CXR');
    const back=rows.filter(x=>x.direction==='CXR_NHA');
@@ -340,5 +418,5 @@
      b.dataset.v21Bound='1';b.onclick=()=>exportFile(b.dataset.v21Export);
    });
  }
- root.SagsShuttleExport={exportFile,bind,renderPreview,previewSeasonalSample,_test:{normalize,draw}};
+ root.SagsShuttleExport={exportFile,bind,renderPreview,previewSeasonalSample,_test:{normalize,draw,drawHoliday}};
 })(typeof window!=='undefined'?window:globalThis);

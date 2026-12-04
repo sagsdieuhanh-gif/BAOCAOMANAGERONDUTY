@@ -16,9 +16,9 @@
  const readMinute=(s,next)=>model().parseClock(s,next);
  const timeVN=t=>t?new Date(t).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Chưa xác nhận';
  let rows=[],lines=[],activeDate='',loadedDate='',sequence=0,ready=false,viewRole=null;
- const effectiveRows=()=>model().qaItDefaults(loadedDate===activeDate?activeDate:'',rows);
+ const effectiveRows=()=>model().qaItDefaults(loadedDate===activeDate?activeDate:'',rows,lines);
  function assemble(values,additional,day=''){
-   values=model().qaItDefaults(day,values);
+   values=model().qaItDefaults(day,values,additional);
    const slots=new Map();
    for(const r of fixed)slots.set(partKey({...r,line_no:0}),{direction:r.direction,departure_min:r.departure_min,line_no:0});
    for(const r of values.filter(x=>!(x.direction==='CXR_NHA'&&Number(x.departure_min)===510)))slots.set(partKey(r),{direction:r.direction,departure_min:r.departure_min,line_no:Number(r.line_no||0)});
@@ -186,7 +186,7 @@
      '<div class="v24-access">'+(editablePart?'NHẬP: '+activeField:'CHỈ XEM')+'</div></div>'+
      makeGrid('NHA_CXR',assemble(effectiveRows(),lines),who)+makeGrid('CXR_NHA',assemble(effectiveRows(),lines),who)+
      (editablePart?'<div class="v214-actions"><span>Lưu số người của phòng ở cả hai chiều xe và lý do xe bổ sung đã chỉnh sửa.</span><button type="button" class="primary" data-v24-save-all>LƯU TẤT CẢ THAY ĐỔI</button></div>':'')+
-     '<p class="v24-footer">MĐ = mặc định QA/IT: T2–T7 3 QA + 1 IT; CN 1 IT; xe 07:00 đi / 16:30 về. Dữ liệu đã lưu được ưu tiên. Ô trống là chưa xác nhận; 0 là xác nhận không có người. Tổng tạm tính ký hiệu ~ khi chưa đủ 4 phòng. Việc điều xe do Điều hành quyết định.</p>'+
+     '<p class="v24-footer">MĐ = mặc định QA/IT: T2–T7 3 QA + 1 IT; CN 1 IT; xe 07:00 đi / 16:30 về; tất cả giờ khác mặc định 0. Dữ liệu đã lưu được ưu tiên. Ô trống là chưa xác nhận; 0 là xác nhận không có người. Tổng tạm tính ký hiệu ~ khi chưa đủ 4 phòng. Việc điều xe do Điều hành quyết định.</p>'+
      '<div class="v24-status" role="status"></div></div>';
  }
  function mount(){
@@ -266,6 +266,8 @@
      }
      if(!/^\d+$/.test(value)||Number(value)>500)throw Error('Số người tại '+clock(minute)+' ('+which+') phải là số nguyên từ 0 đến 500.');
      if(saved&&saved.quantity===Number(value))continue;
+     const fallback=effectiveRows().find(x=>x.unit===which&&partKey(x)===e.key&&x.rule_default);
+     if(!saved&&fallback&&fallback.quantity===Number(value))continue;
      upserts.push({service_date:date,unit:which,direction,departure_min:minute,line_no:line,
        quantity:Number(value),is_custom:line>0||!model().isDefault(direction,minute),confirmed_by:userId});
    }

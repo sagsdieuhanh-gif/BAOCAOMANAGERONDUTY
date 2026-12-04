@@ -54,6 +54,17 @@ const dir=path.join(root,'tests','ui-artifacts');fs.mkdirSync(dir,{recursive:tru
    // Real app: login with no external authentication or data connections.
    await page.goto(origin+'/index.html',{waitUntil:'load',timeout:25000});
    await page.waitForTimeout(180);
+   if(label==='desktop'){
+    const gif=await page.evaluate(async()=>{
+      const logo=new Image();logo.src='./assets/logo-sags.png';await logo.decode();
+      const api=window.SagsShuttleExport._test,rows=api.normalize([],[],'2026-12-06');
+      const canvas=api.draw({date:'2026-12-06',rows},logo,'christmas');
+      const blob=await window.SagsShuttleFestiveV349.makeGif(canvas);
+      const url=URL.createObjectURL(blob);try{const image=new Image();image.src=url;await image.decode();return {w:image.naturalWidth,h:image.naturalHeight,size:blob.size,bytes:Array.from(new Uint8Array(await blob.arrayBuffer()))};}finally{URL.revokeObjectURL(url);}
+    });
+    assert.equal(gif.w,1300);assert.ok(gif.h>=915&&gif.size>1000);
+    fs.writeFileSync(path.join(dir,'premium-shuttle-sample.gif'),Buffer.from(gif.bytes));
+   }
    const real=await page.evaluate(()=>{
      const card=document.getElementById('authpanel').getBoundingClientRect();
      const head=document.querySelector('body>header');

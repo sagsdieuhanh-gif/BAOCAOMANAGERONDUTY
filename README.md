@@ -1,3 +1,7 @@
+## V3.51 – Premium Holiday GIF và mặc định QA/IT đầy đủ
+
+Thiết kế lại ảnh lễ hội: nền trắng ngà, xanh thông, vàng champagne, tiêu đề gọn và quân số đậm; chỉ hiệu ứng ánh sáng/tuyết trong vùng cây thông riêng. Bảng màu GIF thích ứng nội dung, không ảnh nền tối sau chữ. QA/IT: T2–T7 4 người, CN 1 người tại 07:00 đi/16:30 về; mọi mốc khác kể cả bổ sung mặc định 0; ưu tiên dữ liệu lưu. Mặc định được tính khi hiển thị và xuất, không ghi đè dữ liệu. Giữ nhạc dance V3.50 và PDF.
+
 ## V3.50 – Nhạc Christmas Dance 138 BPM
 
 Thay giai điệu sine đơn bằng bản phối dance Jingle Bells / Auld Lang Syne tự tổng hợp: kick, clap, bass, chuông, hợp âm và lead đa lớp; vào điệp khúc ngay, tăng cao trào nửa sau. Giữ tắt/bật, giới hạn âm lượng, dừng khi rời xe giao ca. Không thay đổi GIF, PDF hoặc số liệu.
