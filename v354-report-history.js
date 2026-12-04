@@ -49,10 +49,18 @@
   if(s.error||i.error||p.error)throw Error((s.error||i.error||p.error).message);
   return summarize(day,s.data||[],i.data||[],p.data||[],services);
  }
+ function safeHours(hours){
+  if(!hours||!Array.isArray(hours.slots))return null;
+  const n=x=>Number.isInteger(x)&&x>=0&&x<=10000?x:0;
+  return {slots:hours.slots.slice(0,24).map((r,i)=>({hour:i,ia:n(r?.ia),id:n(r?.id),da:n(r?.da),dd:n(r?.dd)})),
+   peak:(Array.isArray(hours.peak)?hours.peak:[]).slice(0,24).map(x=>({label:String(x?.label||'').slice(0,40),total:n(x?.total)})),verified:n(hours.verified),
+   unverified:Array.from({length:Array.isArray(hours.unverified)?Math.min(hours.unverified.length,10000):0},()=>null)};
+ }
  function snapshot(data){
-  const keys=['alerts','summary','comparison','keyPoints','topics','peakRows','coord','staffByShift','quickReports','operational','dailyBrief','recommendation','weekly'];
+  const keys=['alerts','summary','comparison','keyPoints','topics','peakRows','coord','staffByShift','quickReports','recommendation','weekly'];
   const out={c:{date:data.c.date,revision:data.c.revision===2?2:1,author:data.c.author}};
   for(const key of keys)if(data[key]!==undefined)out[key]=data[key];
+  const hours=safeHours(data.operational?.hours);if(hours)out.operational={hours};
   return JSON.parse(JSON.stringify(out));
  }
  async function save(db,data){
@@ -74,7 +82,7 @@
  async function read(db,id){
   const {data,error}=await db.from('ops_report_history').select('report_data').eq('id',id).maybeSingle();
   if(error||!data?.report_data)throw Error(error?.message||'Không tìm thấy bản lưu');
-  return data.report_data;
+  return snapshot(data.report_data);
  }
- root.SagsReportHistoryV354={load,insights,summarize,snapshot,save,list,read,dayShift};
+ root.SagsReportHistoryV354={load,insights,summarize,snapshot,save,list,read,dayShift,safeHours};
 })(typeof window!=='undefined'?window:globalThis);

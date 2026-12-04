@@ -9,3 +9,5 @@ const x=h.insights(hist,{arrivals:30,departures:30,rows:[{sta_min:60,std_min:90}
 assert.equal(x.days,2);assert.equal(x.average,52);assert.ok(x.production.includes('2/7'));assert.ok(x.gse.includes('A (2 ngày)'));assert.ok(x.peak.includes('2/2'));
 const snap=h.snapshot({c:{date:'2026-12-05',revision:1,author:'ĐH',rows:[1]},weekly:x,topics:[]});assert.equal(snap.c.rows,undefined);assert.equal(snap.weekly.average,52);
 console.log('PASS seven previous dates only, L2 precedence, missing not zero, recurrence and archive data');
+
+const bad=h.safeHours({slots:[{hour:'<img>',ia:'<img>',id:3,da:4,dd:5}],verified:'<script>',peak:[],unverified:[]});assert.deepEqual(bad.slots[0],{hour:0,ia:0,id:3,da:4,dd:5});assert.equal(bad.verified,0);
