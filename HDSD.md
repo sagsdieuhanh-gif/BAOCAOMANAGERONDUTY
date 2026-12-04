@@ -370,3 +370,7 @@ Tất cả giờ xe khác 07:00 đi và 16:30 về mặc định QA/IT = 0, kể
 
 ## V3.52 – Nhạc xe giao ca
 Mở màn hình Xe giao ca để nghe playlist nhạc bản thu sẵn; nếu điện thoại chặn autoplay, bấm BẬT NHẠC. Bấm ĐỔI BÀI để nghe bài tiếp theo. Tên bài và nguồn ghi ngay dưới lời chúc. Tắt nhạc được ghi nhớ; nhạc dừng khi rời màn hình. GIF không có âm thanh.
+
+
+## V3.53 – Âm nhạc
+Jingle Bells Cheerful Band là bài mở đầu mỗi lần vào Xe giao ca. Âm lượng trình phát 100%; âm lượng thực tế còn phụ thuộc cài đặt của thiết bị. Nút tắt nhạc và đổi bài giữ nguyên.

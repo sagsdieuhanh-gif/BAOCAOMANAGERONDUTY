@@ -1,3 +1,7 @@
+## V3.53 – Jingle Bells Cheerful Band mở đầu, âm lượng tối đa
+
+Mỗi lần vào Xe giao ca bắt đầu từ Jingle Bells – Cheerful Band (Kevin MacLeod), không phải Electro Swing; âm lượng HTML audio 100%, giữ cài đặt tắt nhạc, đổi bài và tự chuyển bài. Sửa đóng gói file nhạc trên Pages do runner không có ffprobe: kiểm tra dung lượng và chữ ký định dạng MP3/M4A bằng Node, giữ nguồn dự phòng. Không thay đổi nghiệp vụ, quân số và báo cáo.
+
 ## V3.52 – Playlist nhạc lễ hội bản thu sẵn
 
 Loại bỏ hoàn toàn nhạc mô phỏng bằng oscillator. Mặc định Jingle Bells Electro Swing (WSOS, CC0, 124 BPM); thêm Deck the Halls B, We Wish You a Merry Christmas và Jingle Bells Cheerful Band (Kevin MacLeod, CC BY 4.0). Có tên bài, nguồn/giấy phép, ĐỔI BÀI, tự chuyển bài khi kết thúc và tắt/bật. Nhạc được đóng gói vào Pages nếu tải và kiểm tra codec thành công; dự phòng nguồn trực tiếp, không quay lại nhạc tổng hợp. Không đổi báo cáo, quân số, GIF hoặc PDF.

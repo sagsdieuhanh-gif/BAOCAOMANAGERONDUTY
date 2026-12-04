@@ -62,7 +62,7 @@ jobs:
           mkdir -p _site/assets/holiday/music
           fetch_music() {
             dest="_site/assets/holiday/music/$2"
-            if curl --fail --silent --show-error --location --retry 1 --connect-timeout 5 --max-time 25 "$1" -o "$dest.tmp" && test "$(wc -c < "$dest.tmp")" -gt 10000 && ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$dest.tmp" | grep -q .; then
+            if curl --fail --silent --show-error --location --retry 1 --connect-timeout 5 --max-time 25 "$1" -o "$dest.tmp" && test "$(wc -c < "$dest.tmp")" -gt 10000 && node -e 'const fs=require("node:fs"),b=fs.readFileSync(process.argv[1]),m4a=process.argv[2].endsWith(".m4a"); const ok=m4a?b.toString("ascii",4,8)==="ftyp":b.toString("ascii",0,3)==="ID3"||(b[0]===255&&(b[1]&224)===224); if(!ok)process.exit(1)' "$dest.tmp" "$2"; then
               mv "$dest.tmp" "$dest"
               echo "Music staged: $2"
             else

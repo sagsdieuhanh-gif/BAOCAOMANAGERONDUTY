@@ -33,4 +33,6 @@ const extra=[{direction:'NHA_CXR',departure_min:600,line_no:0},{direction:'CXR_N
 const extraRows=m.qaItDefaults('2026-12-06',[],extra);assert.equal(extraRows.length,9);assert.equal(extraRows.find(x=>x.departure_min===600).quantity,0);assert.equal(extraRows.find(x=>x.line_no===1).quantity,0);assert.equal(e.normalize([],extra,'2026-12-06').find(x=>x.departure_min===600).units[3].quantity,0);assert.equal(g.assemble([],extra,'2026-12-06').find(x=>x.line_no===1).cells[3].quantity,0);
 assert.equal(m.qaItDefaults('2026-12-06',[{unit:'QA_IT',direction:'NHA_CXR',departure_min:1050,line_no:0,quantity:2}]).find(x=>x.departure_min===1050).quantity,2);
 
-assert.equal(f.tracks.length,4);assert.ok(f.tracks.every(x=>x.url.startsWith('https://')&&x.license));assert.equal(f.tracks[0].title,'Jingle Bells · Electro Swing');const musicSource=fs.readFileSync('v349-shuttle-festive.js','utf8');assert.ok(!musicSource.includes('createOscillator'));assert.ok(musicSource.includes('v352NextTrack')&&musicSource.includes('audio.play()'));
+assert.equal(f.tracks.length,4);assert.ok(f.tracks.every(x=>x.url.startsWith('https://')&&x.license));assert.equal(f.tracks[0].title,'Jingle Bells · Cheerful Band');const musicSource=fs.readFileSync('v349-shuttle-festive.js','utf8');assert.ok(!musicSource.includes('createOscillator'));assert.ok(musicSource.includes('v352NextTrack')&&musicSource.includes('audio.play()'));
+
+assert.ok(musicSource.includes('audio.volume=1;'));assert.ok(musicSource.includes('if(!active){stop();track=0;'));

@@ -2,6 +2,14 @@
 (function(root){
  const tracks=[
   {
+    "title": "Jingle Bells · Cheerful Band",
+    "artist": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100889",
+    "file": "jingle-bells-band.mp3",
+    "url": "https://raw.githubusercontent.com/mayerwin/christmas-soundboard/60e242e735d37b87806a71c74446b5374c1c23bf/src/sounds/music/jingle-bells-cheerful-band.mp3"
+  },
+  {
     "title": "Jingle Bells · Electro Swing",
     "artist": "WSOS",
     "license": "CC0",
@@ -24,14 +32,6 @@
     "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100369",
     "file": "we-wish-you.mp3",
     "url": "https://raw.githubusercontent.com/mayerwin/christmas-soundboard/60e242e735d37b87806a71c74446b5374c1c23bf/src/sounds/music/we-wish-you-a-merry-christmas-orchestral.mp3"
-  },
-  {
-    "title": "Jingle Bells · Cheerful Band",
-    "artist": "Kevin MacLeod",
-    "license": "CC BY 4.0",
-    "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100889",
-    "file": "jingle-bells-band.mp3",
-    "url": "https://raw.githubusercontent.com/mayerwin/christmas-soundboard/60e242e735d37b87806a71c74446b5374c1c23bf/src/sounds/music/jingle-bells-cheerful-band.mp3"
   }
 ];
  // V3.52: mastered audio files only, no oscillator-generated music.
@@ -46,7 +46,7 @@
  }
  function stop(){epoch++;pending=false;playing=false;if(audio){audio.pause();audio.onplaying=null;audio.onended=null;audio.onerror=null;}label();}
  function setup(){
-  if(!audio){audio=new root.Audio();audio.preload='none';audio.volume=.65;}
+  if(!audio){audio=new root.Audio();audio.preload='none';audio.volume=1;}
  }
  async function start(){
   if(!active||muted||playing||pending||document.hidden||!root.Audio)return;
@@ -82,7 +82,9 @@
   if(!e.target?.closest?.('#v349ShuttleGreeting button')&&failed<tracks.length)start();
  }
  function enter(node){
-  if(!node)return;active=true;
+  if(!node)return;
+  if(!active){stop();track=0;remote=false;failed=0;notice='';if(audio){try{audio.currentTime=0;}catch{}}}
+  active=true;
   if(!node.querySelector('#v349ShuttleGreeting')){
    const box=document.createElement('div');box.id='v349ShuttleGreeting';
    box.innerHTML='<div><strong><span class="v349-spark">✦</span> MERRY CHRISTMAS &amp; HAPPY NEW YEAR 2027</strong><small id="v352Track"></small><a id="v352Credit" target="_blank" rel="noopener noreferrer"></a></div><div class="v352-music-actions"><button type="button" id="v349MusicToggle" aria-pressed="false">♫ BẬT NHẠC</button><button type="button" id="v352NextTrack">⏭ ĐỔI BÀI</button></div>';
