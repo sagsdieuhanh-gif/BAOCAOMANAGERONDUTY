@@ -1,3 +1,7 @@
+## V3.52 – Playlist nhạc lễ hội bản thu sẵn
+
+Loại bỏ hoàn toàn nhạc mô phỏng bằng oscillator. Mặc định Jingle Bells Electro Swing (WSOS, CC0, 124 BPM); thêm Deck the Halls B, We Wish You a Merry Christmas và Jingle Bells Cheerful Band (Kevin MacLeod, CC BY 4.0). Có tên bài, nguồn/giấy phép, ĐỔI BÀI, tự chuyển bài khi kết thúc và tắt/bật. Nhạc được đóng gói vào Pages nếu tải và kiểm tra codec thành công; dự phòng nguồn trực tiếp, không quay lại nhạc tổng hợp. Không đổi báo cáo, quân số, GIF hoặc PDF.
+
 ## V3.51 – Premium Holiday GIF và mặc định QA/IT đầy đủ
 
 Thiết kế lại ảnh lễ hội: nền trắng ngà, xanh thông, vàng champagne, tiêu đề gọn và quân số đậm; chỉ hiệu ứng ánh sáng/tuyết trong vùng cây thông riêng. Bảng màu GIF thích ứng nội dung, không ảnh nền tối sau chữ. QA/IT: T2–T7 4 người, CN 1 người tại 07:00 đi/16:30 về; mọi mốc khác kể cả bổ sung mặc định 0; ưu tiên dữ liệu lưu. Mặc định được tính khi hiển thị và xuất, không ghi đè dữ liệu. Giữ nhạc dance V3.50 và PDF.

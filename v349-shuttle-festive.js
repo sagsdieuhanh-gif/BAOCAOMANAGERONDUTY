@@ -1,104 +1,98 @@
 'use strict';
 (function(root){
- // Public-domain melodies: Jingle Bells and Auld Lang Syne, synthesized locally.
- const songs=[[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[62,1],[62,1],[64,1],[62,2],[67,2],[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4]],[[60,1],[65,1.5],[65,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[65,.5],[69,1],[72,1],[74,3],[74,1],[72,1.5],[69,.5],[69,1],[65,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[62,.5],[62,1],[60,1],[65,3]]];
- let audio,gain,timer,active=false,playing=false,muted=false,epoch=0,track=0;
+ const tracks=[
+  {
+    "title": "Jingle Bells · Electro Swing",
+    "artist": "WSOS",
+    "license": "CC0",
+    "page": "https://wsos.app/music/jingle-bells-electro-swing",
+    "file": "jingle-bells-electro-swing.m4a",
+    "url": "https://wsos.app/media/music/jingle-bells-electro-swing.m4a"
+  },
+  {
+    "title": "Deck the Halls B",
+    "artist": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100368",
+    "file": "deck-the-halls.mp3",
+    "url": "https://raw.githubusercontent.com/mayerwin/christmas-soundboard/60e242e735d37b87806a71c74446b5374c1c23bf/src/sounds/music/deck-the-halls-peppy.mp3"
+  },
+  {
+    "title": "We Wish You a Merry Christmas",
+    "artist": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100369",
+    "file": "we-wish-you.mp3",
+    "url": "https://raw.githubusercontent.com/mayerwin/christmas-soundboard/60e242e735d37b87806a71c74446b5374c1c23bf/src/sounds/music/we-wish-you-a-merry-christmas-orchestral.mp3"
+  },
+  {
+    "title": "Jingle Bells · Cheerful Band",
+    "artist": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100889",
+    "file": "jingle-bells-band.mp3",
+    "url": "https://raw.githubusercontent.com/mayerwin/christmas-soundboard/60e242e735d37b87806a71c74446b5374c1c23bf/src/sounds/music/jingle-bells-cheerful-band.mp3"
+  }
+];
+ // V3.52: mastered audio files only, no oscillator-generated music.
+ let audio=null,active=false,muted=false,playing=false,pending=false,track=0,epoch=0,remote=false,failed=0,notice='';
  try{muted=localStorage.getItem('sags.shuttle.music')==='off';}catch{}
- function label(){const b=document.getElementById('v349MusicToggle');if(b){b.textContent=playing?'♫ TẮT NHẠC':'♫ BẬT NHẠC';b.setAttribute('aria-pressed',String(playing));}}
- function stop(){epoch++;playing=false;clearTimeout(timer);if(gain&&audio){try{gain.gain.setValueAtTime(0,audio.currentTime);gain.disconnect();}catch{}}gain=null;label();}
- // V3.50: original dance arrangement of public-domain holiday melodies.
- // 138 BPM, four-on-the-floor kick, clap, sleigh bells, syncopated bass,
- // bright layered brass/pluck, rising fills and a full chorus from beat one.
- const BPM=138,beat=60/BPM;
- let noiseBuffer=null;
- const hz=n=>440*2**((n-69)/12);
- function envelope(at,length,peak,attack=.008,release=.07){
-  const env=audio.createGain(),p=env.gain,end=at+length;
-  p.setValueAtTime(.0001,at);
-  p.linearRampToValueAtTime(peak,at+Math.min(attack,length*.25));
-  p.exponentialRampToValueAtTime(Math.max(.0002,peak*.35),Math.max(at+length*.35,end-release));
-  p.exponentialRampToValueAtTime(.0001,end);
-  env.connect(gain);return env;
+ function label(){
+  if(typeof document==='undefined')return;
+  const b=document.getElementById('v349MusicToggle'),s=document.getElementById('v352Track'),a=document.getElementById('v352Credit'),cur=tracks[track];
+  if(b){b.textContent=playing||pending?'♫ TẮT NHẠC':'♫ BẬT NHẠC';b.setAttribute('aria-pressed',String(playing));}
+  if(s)s.textContent=notice||(pending?'Đang tải · ':'')+cur.title;
+  if(a){a.href=cur.page;a.textContent=cur.artist+' · '+cur.license;}
  }
- function tone(note,at,length,level,type='triangle',cut=2400,detune=0){
-  const o=audio.createOscillator(),filter=audio.createBiquadFilter(),env=envelope(at,length,level,.012,.09);
-  o.type=type;o.frequency.value=hz(note);o.detune.value=detune;
-  filter.type='lowpass';filter.frequency.setValueAtTime(cut,at);
-  filter.frequency.exponentialRampToValueAtTime(Math.max(150,cut*.42),at+length);
-  filter.Q.value=.65;o.connect(filter);filter.connect(env);
-  o.start(at);o.stop(at+length+.015);
-  o.onended=()=>{o.disconnect();filter.disconnect();env.disconnect();};
- }
- function noise(at,length,level,cut,type='highpass'){
-  if(!noiseBuffer){noiseBuffer=audio.createBuffer(1,Math.ceil(audio.sampleRate*.45),audio.sampleRate);const z=noiseBuffer.getChannelData(0);for(let i=0;i<z.length;i++)z[i]=Math.random()*2-1;}
-  const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),env=envelope(at,length,level,.004,.05);
-  src.buffer=noiseBuffer;filter.type=type;filter.frequency.value=cut;filter.Q.value=.65;
-  src.connect(filter);filter.connect(env);src.start(at);src.stop(at+length);
-  src.onended=()=>{src.disconnect();filter.disconnect();env.disconnect();};
- }
- function kick(at,accent=1){
-  const o=audio.createOscillator(),env=envelope(at,.22,.48*accent,.004,.13);
-  o.type='sine';o.frequency.setValueAtTime(145,at);o.frequency.exponentialRampToValueAtTime(43,at+.12);
-  o.connect(env);o.start(at);o.stop(at+.235);o.onended=()=>{o.disconnect();env.disconnect();};
- }
- function bell(note,at,level=.038){
-  tone(note,at,.18,level,'sine',6800);tone(note+12,at,.09,level*.44,'sine',9400);
- }
- function play(run){
-  if(!active||muted||run!==epoch||!gain)return;
-  const i=track++%2,melody=songs[i],at=audio.currentTime+.08;
-  const duration=melody.reduce((n,x)=>n+x[1],0),bars=Math.ceil(duration/4),length=bars*4;
-  // Familiar festive harmony, voiced above the bass.
-  const chords=i?[[53,57,60],[53,57,60],[60,64,67],[53,57,60],[58,62,65],[53,57,60],[60,64,67],[53,57,60]]:
-    [[48,52,55],[48,52,55],[48,52,55],[43,47,50],[53,57,60],[48,52,55],[43,47,50],[48,52,55]];
-  const transpose=0;
-  for(let n=0;n<length;n++){
-   const time=at+n*beat,bar=Math.floor(n/4),chord=chords[bar%chords.length],root=chord[0]-12;
-   kick(time,n%4===0?1:.83);
-   if(n%2===1){noise(time,.14,.20,1350,'bandpass');noise(time+.017,.10,.09,3500);}
-   noise(time+beat*.5,.095,.095,7100);
-   noise(time+beat*.75,.035,.034,8500);
-   bell(91,time+beat*.5,.025);
-   // Offbeat bass makes the groove move without masking the tune.
-   tone(root,time+beat*.13,beat*.29,.15,'triangle',950);
-   tone(root+(n%4===3?12:0),time+beat*.55,beat*.36,.17,'sawtooth',650);
-   for(const note of chord){
-    tone(note+12,time+beat*.5,beat*.28,.045,'triangle',3700);
-    if(bar>=Math.floor(bars/2))tone(note+12,time+beat*.75,beat*.19,.028,'sawtooth',2800);
-   }
-   if(n%16===15){for(let k=0;k<4;k++)noise(time+k*beat/4,.065,.065+k*.018,1600+k*850,'bandpass');}
-   if(n%16===0){noise(time,.27,.12,6200);bell(84,time,.075);bell(91,time+.04,.045);}
-  }
-  let pos=0;
-  for(const [pitch,d] of melody){
-   const t=at+pos*beat,len=Math.max(.065,d*beat*.91);
-   // Brass-like lead, octave sparkle and short echo: not the old sine beep.
-   tone(pitch+transpose,t,len,.15,'triangle',4800);
-   tone(pitch+transpose,t,len,.085,'sawtooth',2300,-7);
-   tone(pitch+12,t,Math.min(len,.17),.043,'sine',7500,5);
-   if(pos>=length/2)tone(pitch+12,t,len,.048,'triangle',5500,5);
-   if(d>=1)tone(pitch,t+beat*.36,Math.min(.18,len*.55),.018,'triangle',1900);
-   pos+=d;
-  }
-  timer=setTimeout(()=>play(run),Math.max(100,(at+length*beat-audio.currentTime-.04)*1000));
+ function stop(){epoch++;pending=false;playing=false;if(audio){audio.pause();audio.onplaying=null;audio.onended=null;audio.onerror=null;}label();}
+ function setup(){
+  if(!audio){audio=new root.Audio();audio.preload='none';audio.volume=.65;}
  }
  async function start(){
-  if(!active||muted||playing||document.hidden)return;
-  const Audio=root.AudioContext||root.webkitAudioContext;if(!Audio)return;
-  const run=++epoch;
+  if(!active||muted||playing||pending||document.hidden||!root.Audio)return;
+  const run=++epoch;setup();pending=true;notice='';label();
+  const current=tracks[track],src=remote?current.url:'./assets/holiday/music/'+current.file;
+  audio.onplaying=()=>{if(run!==epoch)return;pending=false;playing=true;failed=0;label();};
+  audio.onended=()=>{if(run===epoch)next(false);};
+  audio.onerror=()=>{if(run===epoch)failure(run);};
   try{
-   if(!audio)audio=new Audio();if(audio.state!=='running')await audio.resume();
-   if(run!==epoch||!active||muted||document.hidden||audio.state!=='running')return;
-   gain=audio.createGain();gain.gain.value=.68;const limiter=audio.createDynamicsCompressor();limiter.threshold.value=-17;limiter.knee.value=16;limiter.ratio.value=5;limiter.attack.value=.003;limiter.release.value=.13;gain.connect(limiter);limiter.connect(audio.destination);playing=true;label();play(run);
-  }catch{}
+   if(audio.getAttribute('src')!==src){audio.src=src;audio.load();}
+   await audio.play();
+   if(run===epoch){pending=false;playing=!audio.paused;label();}
+  }catch(err){
+   if(run!==epoch)return;
+   pending=false;playing=false;
+   if(err?.name==='NotAllowedError'||err?.name==='AbortError'){notice='Chạm BẬT NHẠC để phát';label();return;}
+   failure(run);
+  }
  }
- function unlock(e){if(!e.target?.closest?.('#v349MusicToggle'))start();}
+ function failure(run){
+  if(run!==epoch)return;
+  stop();
+  if(!active||muted)return;
+  if(!remote){remote=true;start();return;}
+  failed++;if(failed>=tracks.length){notice='Chưa tải được nhạc · bấm ĐỔI BÀI để thử lại';label();return;}
+  track=(track+1)%tracks.length;remote=false;start();
+ }
+ function next(byUser=true){
+  stop();track=(track+1)%tracks.length;remote=false;notice='';if(byUser){failed=0;muted=false;try{localStorage.setItem('sags.shuttle.music','on');}catch{}}
+  label();start();
+ }
+ function unlock(e){
+  if(!e.target?.closest?.('#v349ShuttleGreeting button')&&failed<tracks.length)start();
+ }
  function enter(node){
   if(!node)return;active=true;
   if(!node.querySelector('#v349ShuttleGreeting')){
    const box=document.createElement('div');box.id='v349ShuttleGreeting';
-   box.innerHTML='<div><strong><span class="v349-spark">✦</span> MERRY CHRISTMAS &amp; HAPPY NEW YEAR 2027</strong><small>Chúc các đơn vị một mùa lễ an lành, khai thác an toàn!</small></div><button type="button" id="v349MusicToggle" aria-pressed="false">♫ BẬT NHẠC</button>';
-   node.prepend(box);box.querySelector('button').onclick=()=>{if(playing){muted=true;stop();}else{muted=false;start();}try{localStorage.setItem('sags.shuttle.music',muted?'off':'on');}catch{}};
+   box.innerHTML='<div><strong><span class="v349-spark">✦</span> MERRY CHRISTMAS &amp; HAPPY NEW YEAR 2027</strong><small id="v352Track"></small><a id="v352Credit" target="_blank" rel="noopener noreferrer"></a></div><div class="v352-music-actions"><button type="button" id="v349MusicToggle" aria-pressed="false">♫ BẬT NHẠC</button><button type="button" id="v352NextTrack">⏭ ĐỔI BÀI</button></div>';
+   node.prepend(box);
+   box.querySelector('#v349MusicToggle').onclick=()=>{
+    if(playing||pending){muted=true;stop();notice='Đã tắt nhạc';label();}
+    else{muted=false;failed=0;start();}
+    try{localStorage.setItem('sags.shuttle.music',muted?'off':'on');}catch{}
+   };
+   box.querySelector('#v352NextTrack').onclick=()=>next(true);
   }
   document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',unlock);label();start();
  }
@@ -186,5 +180,5 @@
   }
   return out.finish();
  }
- root.SagsShuttleFestiveV349={enter,leave,makeGif,_test:{lzw,indices,encoder,paletteFor}};
+ root.SagsShuttleFestiveV349={enter,leave,makeGif,_test:{lzw,indices,encoder,paletteFor,tracks}};
 })(typeof window!=='undefined'?window:globalThis);

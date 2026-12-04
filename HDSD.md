@@ -366,3 +366,7 @@ Nhạc không lời phối dance 138 BPM phát khi mở XE GIAO CA hoặc lần 
 
 ## V3.51 – QA/IT và ảnh xe giao ca
 Tất cả giờ xe khác 07:00 đi và 16:30 về mặc định QA/IT = 0, kể cả giờ bổ sung. MĐ là quy tắc hiển thị, số đã lưu luôn ưu tiên. GIF lễ hội mới có chữ đậm trên nền sáng và chuyển động trong khu vực trang trí riêng, không che số liệu.
+
+
+## V3.52 – Nhạc xe giao ca
+Mở màn hình Xe giao ca để nghe playlist nhạc bản thu sẵn; nếu điện thoại chặn autoplay, bấm BẬT NHẠC. Bấm ĐỔI BÀI để nghe bài tiếp theo. Tên bài và nguồn ghi ngay dưới lời chúc. Tắt nhạc được ghi nhớ; nhạc dừng khi rời màn hình. GIF không có âm thanh.

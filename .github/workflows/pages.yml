@@ -58,6 +58,22 @@ jobs:
           test -s _site/assets/holiday/banner.webp
           test -s _site/assets/branding/logo.png
           test -s _site/vendor/supabase.js
+          # Licensed mastered recordings. Keep music optional if an upstream host is unavailable.
+          mkdir -p _site/assets/holiday/music
+          fetch_music() {
+            dest="_site/assets/holiday/music/$2"
+            if curl --fail --silent --show-error --location --retry 1 --connect-timeout 5 --max-time 25 "$1" -o "$dest.tmp" && test "$(wc -c < "$dest.tmp")" -gt 10000 && ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$dest.tmp" | grep -q .; then
+              mv "$dest.tmp" "$dest"
+              echo "Music staged: $2"
+            else
+              rm -f "$dest.tmp"
+              echo "::warning::Music $2 unavailable; player will try licensed source URL"
+            fi
+          }
+          fetch_music 'https://wsos.app/media/music/jingle-bells-electro-swing.m4a' 'jingle-bells-electro-swing.m4a'
+          fetch_music 'https://raw.githubusercontent.com/mayerwin/christmas-soundboard/60e242e735d37b87806a71c74446b5374c1c23bf/src/sounds/music/deck-the-halls-peppy.mp3' 'deck-the-halls.mp3'
+          fetch_music 'https://raw.githubusercontent.com/mayerwin/christmas-soundboard/60e242e735d37b87806a71c74446b5374c1c23bf/src/sounds/music/we-wish-you-a-merry-christmas-orchestral.mp3' 'we-wish-you.mp3'
+          fetch_music 'https://raw.githubusercontent.com/mayerwin/christmas-soundboard/60e242e735d37b87806a71c74446b5374c1c23bf/src/sounds/music/jingle-bells-cheerful-band.mp3' 'jingle-bells-band.mp3'
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
