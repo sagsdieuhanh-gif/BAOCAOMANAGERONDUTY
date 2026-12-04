@@ -3,6 +3,9 @@ const assert=require('node:assert/strict');
 (async()=>{
  await import('../v21-shuttle-model.js');
  await import('../v21-shuttle-export.js');
+ await import('../v349-shuttle-festive.js');
+ const encoder=globalThis.SagsShuttleFestiveV349._test.encoder;
+ globalThis.SagsShuttleFestiveV349.makeGif=async()=>{const gif=encoder(2,2);gif.frame(new Uint8Array(4),2,2);gif.frame(new Uint8Array(4).fill(5),2,2);return gif.finish();};
  const messages=[], clicks=[], statuses={status:{textContent:''},preview:{innerHTML:'',replaceChildren(){}},day:{value:'2026-10-30'}};
  globalThis.unit='DH';globalThis.me={id:'test'};globalThis.alert=m=>messages.push(m);
  globalThis.Image=class{
@@ -11,7 +14,8 @@ const assert=require('node:assert/strict');
    get src(){return this._src;}
  };
  const ctx={};
- for(const m of ['beginPath','moveTo','lineTo','quadraticCurveTo','closePath','fill','stroke','fillRect','strokeRect','drawImage','save','restore','translate','arc','bezierCurveTo','setLineDash','fillText'])ctx[m]=()=>{};
+ for(const m of ['beginPath','moveTo','lineTo','quadraticCurveTo','closePath','fill','stroke','fillRect','strokeRect','drawImage','save','restore','translate','arc','bezierCurveTo','setLineDash','fillText','rect','clip'])ctx[m]=()=>{};
+ ctx.createLinearGradient=()=>({addColorStop(){}});
  let created=0;
  globalThis.document={
    getElementById:id=>id==='day'?statuses.day:id==='v21ShuttleExportStatus'?statuses.status:id==='v21ShuttlePreview'?statuses.preview:null,
@@ -32,15 +36,15 @@ const assert=require('node:assert/strict');
  const realSetTimeout=globalThis.setTimeout;
  globalThis.setTimeout=fn=>{fn();return 0};
  try{
-   await globalThis.SagsShuttleExport.exportFile('png');
-   assert.deepEqual(messages,[],'PNG must not fail while canvas.toBlob runs');
-   assert.ok(clicks.some(x=>x.endsWith('.png')),'PNG must trigger download');
-   assert.ok(statuses.status.textContent.includes('Đã tạo ảnh PNG'),'PNG status must acknowledge creation');
+   await globalThis.SagsShuttleExport.exportFile('gif');
+   assert.deepEqual(messages,[],'GIF export must succeed');
+   assert.ok(clicks.some(x=>x.endsWith('.gif')),'GIF must trigger download');
+   assert.ok(statuses.status.textContent.includes('Đã tạo GIF'),'GIF status must acknowledge creation');
    globalThis.SagsOfficeExportV29={exportCanvasPdf:()=>({bytes:2600,pages:1})};
    await globalThis.SagsShuttleExport.exportFile('pdf');
    assert.deepEqual(messages,[],'PDF must use in-app exporter without CDN');
    assert.ok(statuses.status.textContent.includes('Đã tạo PDF'),'PDF must acknowledge creation');
    assert.ok(created>=2,'Both exports must build the transport chart');
  }finally{globalThis.setTimeout=realSetTimeout;}
- console.log('PASS shuttle PNG Blob download and PDF handoff without premature rejection');
+ console.log('PASS shuttle animated GIF Blob download and PDF handoff without premature rejection');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -176,7 +176,7 @@
        t(unit?String(unit.quantity)+(unit.rule_default?' MĐ':''):'—',ux,y+108,unit?.rule_default?19:24,festive?(unit?'#fff6e8':'#aebed0'):
          unit?C.ink:C.muted,!!unit);
      }
-     const status=complete?'ĐỦ 4/4 ĐƠN VỊ':any?'TẠM TÍNH '+v.confirmed+'/4':'CHỜ 4 ĐƠN VỊ';
+     const status=complete?(v.units.some(u=>u?.rule_default)?'ĐỦ 4/4 · CÓ MĐ':'ĐỦ 4/4 ĐƠN VỊ'):any?'TẠM TÍNH '+v.confirmed+'/4':'CHỜ 4 ĐƠN VỊ';
      t(status,x+16,y+141,12,festive?(complete?'#8CD9B5':any?'#f5ce8a':'#f5b4b4'):
        complete?C.green:any?C.orange:C.red,true);
      if(any){
@@ -194,7 +194,7 @@
    if(festive){
      shape(outer,bottom+7,W-outer*2,41,7,'#142F49','#CFB47F');
    }else rule(outer,bottom+4,W-outer);
-   t(rows.length+' MỐC XE  ·  '+confirmed+' ĐỦ XÁC NHẬN  ·  '+(rows.length-confirmed)+' CHỜ XÁC NHẬN',
+   t(rows.length+' MỐC XE  ·  '+confirmed+' ĐỦ SỐ LIỆU  ·  '+(rows.length-confirmed)+' CHỜ XÁC NHẬN',
      outer+(festive?11:0),bottom+29,14,festive?'#F4E2BC':C.muted,true);
    t(rows.some(x=>x.units.some(u=>u?.rule_default))?'MĐ: QA/IT mặc định · Gợi ý sức chứa':'Gợi ý sức chứa; chưa xác nhận xe khả dụng.',W-outer-(festive?11:0),bottom+29,13,
      festive?'#ECD4A7':C.muted,false,'right');

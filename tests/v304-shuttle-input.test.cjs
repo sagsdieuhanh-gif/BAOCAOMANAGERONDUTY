@@ -25,6 +25,6 @@ assert.ok(grid.includes("V=['DH','PVHK','KTS','QA_IT']"),'Keep confirmed four-co
 assert.ok(grid.includes("fieldOf(who)===field"),'Ordinary roles may only edit their own department');
 assert.ok(model.includes("departure_min:1935") && model.includes("departure_min:990"),
  'Keep existing overnight 08:15 and 16:30 vehicle slots and stored time keys');
-assert.ok(html.includes('data-v21-export="png"')&&html.includes('data-v21-export="pdf"'),
- 'Original shuttle PNG/PDF export buttons must remain');
+assert.ok(html.includes('data-v21-export="gif"')&&!html.includes('data-v21-export="png"')&&html.includes('data-v21-export="pdf"'),
+ 'GIF/PDF replace PNG during festive release');
 console.log('PASS V3.06: live per-hour shuttle personnel editing, department permissions, save and exports restored');
