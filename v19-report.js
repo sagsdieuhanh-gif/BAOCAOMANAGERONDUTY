@@ -86,7 +86,9 @@
     qn=arr.reduce((t,x)=>t+(x.international?0:Number(!!x.arrival)+Number(!!x.departure)),0);
     qt=arr.reduce((t,x)=>t+(x.international?Number(!!x.arrival)+Number(!!x.departure):0),0);
    }
-   return {date:day,rows:arr,arrivals:count('arrival_count',arrived),departures:count('departure_count',departed),
+   let history=null,historyError='';
+   try{history=await window.SagsReportHistoryV354?.load(sb,day,services)||null;}catch(e){historyError=e.message;}
+   return {history,historyError,date:day,rows:arr,arrivals:count('arrival_count',arrived),departures:count('departure_count',departed),
     domestic:qn,international:qt,author:E('sessionLabel').textContent.split(' · ')[0]||me?.email||'Trực ban Điều hành',
     note:n.data||{},cargoPlans:cp.data||[],equipmentIssues:gi.data||[],transport:bus.data||[],additionalRows:shuttleRows.data||[],sourceFile:(s2.data||s.data)?.source_filename||'',revision:s2.data?2:1,sourcePayload:payload,firstPayload:s.data?.payload||null,
     prior:prevTotals,controls,unitPlans:unitInputs.data||[],quickReports:quickReports.data||[],contracts:contracts.data||[],flightCargo:flightCargo.data||[],minimumNorms:minimumNorms.data||[],staff:staffToday.data||[],gse};
@@ -487,7 +489,8 @@
    // V3.29: Restore every confirmed unit input *after* automatic editorial passes.
    // Keep executive/manual remarks intact, add only sourced departmental evidence.
    window.SagsUnitReportV329?.apply(c,topics);
-   return {c,alerts,summary,comparison,keyPoints,topics,peakRows,coord,staffDetails,pvsdSummary,staffByShift,quickReports:c.quickReports||[],l2Details,l2Changes,operational,dailyBrief,minimumAssessment,recommendation:c.note.executive_recommendation||'Chưa có kiến nghị riêng được các phòng gửi để trình Ban TGĐ.'};
+   const weekly=window.SagsReportHistoryV354?.insights(c.history,c,services)||null;
+   return {c,weekly,alerts,summary,comparison,keyPoints,topics,peakRows,coord,staffDetails,pvsdSummary,staffByShift,quickReports:c.quickReports||[],l2Details,l2Changes,operational,dailyBrief,minimumAssessment,recommendation:c.note.executive_recommendation||'Chưa có kiến nghị riêng được các phòng gửi để trình Ban TGĐ.'};
  }
 
  function html(data){
@@ -538,6 +541,7 @@
    return '<div class="v19-report-sheet v211-compact v322-two-page v330-readable" data-report-date="'+esc(data.c.date)+'" data-report-revision="'+(data.c.revision===2?2:1)+'"><div class="v216-report-brand"><img class="v216-report-logo" src="./assets/logo-sags.png" alt="Logo SAGS"><div><strong>CÔNG TY CỔ PHẦN PHỤC VỤ MẶT ĐẤT SÀI GÒN CAM RANH</strong><h2>BÁO CÁO DỰ BÁO ĐIỀU HÀNH KHAI THÁC HẰNG NGÀY</h2></div></div>'+
     '<div class="v218-revision-banner"><strong>'+(data.c.revision===2?'BÁO CÁO LẦN 2 · KẾ HOẠCH CẬP NHẬT':'BÁO CÁO LẦN 1 · KẾ HOẠCH SƠ BỘ')+'</strong></div>'+'<p>Ngày khai thác: <b>'+esc(dateVN(data.c.date))+'</b><br>Người lập báo cáo: <b>'+esc(data.c.author)+'</b></p>'+
     '<div class="v27-inline-report-warning">'+(data.alerts?.length?'<h3>THÔNG TIN CHƯA XÁC NHẬN – YÊU CẦU CÁC ĐƠN VỊ BỔ SUNG</h3><ul>'+data.alerts.map(a=>'<li><strong>'+esc(a.unit)+' – '+esc(a.type)+':</strong> '+esc(a.detail)+'</li>').join('')+'</ul>':'')+'</div><h3>I. TÓM TẮT KHAI THÁC</h3><table>'+tr(['Chỉ tiêu','Dự báo / Biến động so với ngày trước'],true)+tr(['Sản lượng',data.summary])+tr([(isL2?'Đối chiếu Lần 1 / Lần 2':'Biến động so với ngày hôm trước'),data.comparison])+tr(['Trọng điểm',data.keyPoints])+'</table>'+
+    (data.weekly?'<h4>THAM CHIẾU 7 NGÀY TRƯỚC – LỊCH DỰ KIẾN ĐÃ LƯU</h4><table>'+tr(['Nội dung','Nhận định và lưu ý'],true)+tr(['Sản lượng',data.weekly.production])+tr(['Cao điểm 30 phút',data.weekly.peak])+tr(['Thiết bị',data.weekly.gse])+'</table><p>Không thay thế số liệu khai thác thực tế hoặc xác nhận của ngày mới.</p>':'')+
     (data.operational?'<h3>PHÂN BỔ LƯỢT BAY THEO GIỜ (STA / STD)</h3>'+
        '<p>Phân bổ chuyến đến/đi theo giờ dự kiến, bao gồm quốc nội và quốc tế. Giờ có sản lượng tập trung: '+
          esc(data.operational.hours.peak.filter(x=>x.total>0).slice(0,3).map(x=>x.label+' ('+x.total+' lượt)').join('; ')||'chưa có giờ xác định')+
@@ -640,10 +644,13 @@
    }catch(e){alert('Chưa xuất được Dự báo Lần 1: '+e.message);}
    finally{buttons.forEach(b=>{b.disabled=false;b.textContent='XUẤT DỰ BÁO LẦN 1 (.DOCX)'})}
  }
+ let latestReport=null,previewTicket=0;
+ async function archiveLatest(){if(!latestReport||latestReport.c.date!==E('day').value)throw Error('Chưa có bản xem trước đúng ngày');return window.SagsReportHistoryV354.save(sb,latestReport);}
  async function preview(){
    const el=document.getElementById('v19ReportPreview');if(!el)return;
+   const ticket=++previewTicket;latestReport=null;
    el.innerHTML='<p class="v19-small">Đang tổng hợp dữ liệu…</p>';
-   try{const result=build(await source());el.innerHTML=html(result);const banner=document.getElementById('v218ReportStatus');if(banner)banner.textContent=result.c.revision===2?'LẦN 2 ĐÃ DUYỆT · BẢN PHÂN TÍCH BÃI ĐỖ / GATE / BOOKING / FERRY / SO SÁNH LẦN 1':'CHƯA CÓ LẦN 2 ĐÃ DUYỆT · Vào LỊCH BAY để nhập, phân tích và duyệt file ARRIVAL/DEPARTURE.';}catch(e){el.innerHTML='<div class="v19-callout">'+esc(e.message)+'</div>'}
+   try{const result=build(await source());if(ticket!==previewTicket||result.c.date!==E('day').value)return;latestReport=result;el.innerHTML=html(result);const banner=document.getElementById('v218ReportStatus');if(banner)banner.textContent=result.c.revision===2?'LẦN 2 ĐÃ DUYỆT · BẢN PHÂN TÍCH BÃI ĐỖ / GATE / BOOKING / FERRY / SO SÁNH LẦN 1':'CHƯA CÓ LẦN 2 ĐÃ DUYỆT · Vào LỊCH BAY để nhập, phân tích và duyệt file ARRIVAL/DEPARTURE.';}catch(e){el.innerHTML='<div class="v19-callout">'+esc(e.message)+'</div>'}
  }
  async function loadNotes(){
    const {data,error}=await sb.from('ops_report_notes').select('*').eq('service_date',E('day').value).maybeSingle();
@@ -664,5 +671,5 @@
    if(error)throw error;
    await preview();
  }
- window.SagsReportV19={source,build,renderHtml:html,preview,exportOne,loadNotes,saveNotes,_testCreateWord:word};
+ window.SagsReportV19={source,build,renderHtml:html,preview,archiveLatest,exportOne,loadNotes,saveNotes,_testCreateWord:word};
 })();

@@ -25,6 +25,7 @@
      }
      if(!node||node.dataset.reportDate!==date)throw Error('Chưa có bản xem trước cho ngày đã chọn.');
      const filename=filenameFor(node.dataset.reportDate,format);
+     if(base.archiveLatest){try{await base.archiveLatest();}catch(err){if(status)status.textContent='Chưa lưu lịch sử: '+err.message;}}
      const hidePendingWarnings=format==='pdf'&&$('v315PdfHidePending')?.checked===true;
      const result=await root.SagsOfficeExportV29.exportElement(
        node,format,filename,{hidePendingWarnings});

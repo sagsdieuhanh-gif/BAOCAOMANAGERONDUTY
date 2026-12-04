@@ -1,3 +1,7 @@
+## V3.54 – Lịch sử báo cáo và tham chiếu 7 ngày
+
+Lưu snapshot nội dung báo cáo theo ngày, Lần 1/Lần 2 riêng; ghi mới khi nội dung thay đổi, không xóa lịch sử, chống trùng bằng SHA-256. ĐH/ADMIN lưu tự động khi tạo bản xem trước và có nút LƯU LỊCH SỬ. Mở bản mới nhất mỗi ngày/lần trong 7 ngày trước và ngày đang chọn. Phân tích từ lịch đã lưu: sản lượng bình quân, cùng thứ tuần trước, cao điểm 30 phút cùng khung và GSE lặp lại có xác nhận PVSĐ. Không gọi lịch dự kiến là kết quả thực tế; dữ liệu thiếu không được coi bằng 0. Không tái tạo giả các báo cáo chưa từng lưu.
+
 ## V3.53 – Jingle Bells Cheerful Band mở đầu, âm lượng tối đa
 
 Mỗi lần vào Xe giao ca bắt đầu từ Jingle Bells – Cheerful Band (Kevin MacLeod), không phải Electro Swing; âm lượng HTML audio 100%, giữ cài đặt tắt nhạc, đổi bài và tự chuyển bài. Sửa đóng gói file nhạc trên Pages do runner không có ffprobe: kiểm tra dung lượng và chữ ký định dạng MP3/M4A bằng Node, giữ nguồn dự phòng. Không thay đổi nghiệp vụ, quân số và báo cáo.

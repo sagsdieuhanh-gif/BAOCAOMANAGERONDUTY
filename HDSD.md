@@ -374,3 +374,7 @@ Mở màn hình Xe giao ca để nghe playlist nhạc bản thu sẵn; nếu đi
 
 ## V3.53 – Âm nhạc
 Jingle Bells Cheerful Band là bài mở đầu mỗi lần vào Xe giao ca. Âm lượng trình phát 100%; âm lượng thực tế còn phụ thuộc cài đặt của thiết bị. Nút tắt nhạc và đổi bài giữ nguyên.
+
+
+## V3.54 – Lịch sử báo cáo
+Tạo bản xem trước (ĐH/ADMIN) để lưu nội dung vào máy chủ, hoặc bấm LƯU LỊCH SỬ. Mở mục LỊCH SỬ BÁO CÁO và chọn ngày/Lần để xem bản lưu, bấm TẠO / CẬP NHẬT để trở về bản hiện hành. Xuất Word/PDF sử dụng bản đang xem và tên ngày đúng trên bản. Phần tham chiếu 7 ngày chỉ phân tích dữ liệu lịch bay đã lưu và GSE được xác nhận, không thay thế xác nhận ngày mới.
