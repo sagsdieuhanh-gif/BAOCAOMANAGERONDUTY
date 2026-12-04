@@ -70,5 +70,17 @@
  function order(records){return [...records].sort(compareSlots);}
  function isNextDay(min){return Number(min)>=1440;}
  function dayLabel(min){return isNextDay(min)?'NGÀY HÔM SAU':'TRONG NGÀY';}
- root.SagsShuttleModel={defaults,directionLabel,clock,parseClock,isDefault,isNextDay,dayLabel,compareSlots,order,suggestVehicles};
+ // Derived rule: do not write or overwrite historical user confirmations.
+ function qaItDefaults(date,records=[]){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date||''))return [...records];
+  const dt=new Date(date+'T00:00:00Z');
+  if(!Number.isFinite(dt.getTime())||dt.toISOString().slice(0,10)!==date)return [...records];
+  const quantity=dt.getUTCDay()===0?1:4,out=[...records];
+  for(const [direction,departure_min] of [['NHA_CXR',420],['CXR_NHA',990]]){
+   if(!out.some(x=>x.unit==='QA_IT'&&x.direction===direction&&Number(x.departure_min)===departure_min&&Number(x.line_no||0)===0))
+    out.push({service_date:date,unit:'QA_IT',direction,departure_min,line_no:0,quantity,is_custom:false,rule_default:true});
+  }
+  return out;
+ }
+ root.SagsShuttleModel={qaItDefaults,defaults,directionLabel,clock,parseClock,isDefault,isNextDay,dayLabel,compareSlots,order,suggestVehicles};
 })(typeof window!=='undefined'?window:globalThis);

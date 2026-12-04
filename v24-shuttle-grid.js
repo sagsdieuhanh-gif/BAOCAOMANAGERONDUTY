@@ -15,8 +15,10 @@
  const clock=x=>model().clock(x);
  const readMinute=(s,next)=>model().parseClock(s,next);
  const timeVN=t=>t?new Date(t).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Chưa xác nhận';
- let rows=[],lines=[],activeDate='',sequence=0,ready=false,viewRole=null;
- function assemble(values,additional){
+ let rows=[],lines=[],activeDate='',loadedDate='',sequence=0,ready=false,viewRole=null;
+ const effectiveRows=()=>model().qaItDefaults(loadedDate===activeDate?activeDate:'',rows);
+ function assemble(values,additional,day=''){
+   values=model().qaItDefaults(day,values);
    const slots=new Map();
    for(const r of fixed)slots.set(partKey({...r,line_no:0}),{direction:r.direction,departure_min:r.departure_min,line_no:0});
    for(const r of values.filter(x=>!(x.direction==='CXR_NHA'&&Number(x.departure_min)===510)))slots.set(partKey(r),{direction:r.direction,departure_min:r.departure_min,line_no:Number(r.line_no||0)});
@@ -130,13 +132,13 @@
      const key=partKey(x),child=x.line_no>0,custom=!x.defaultTime||child;
      const canReason=custom&&(who==='ADMIN'||who==='DH'||(typeof me!=='undefined'&&me?.id&&x.created_by===me.id));
      const cells=x.cells.map((v,j)=>{
-       const u=V[j],edit=editable(who,u);
+       const u=V[j],edit=editable(who,u),hint=v?.rule_default?'<small class="v349-default">MĐ</small>':'';
        if(edit){
          return '<td class="v24-cell v24-edit"><label><input aria-label="'+escape(headings[j])+' '+clock(x.departure_min)+(child?' bổ sung '+x.line_no:'')+
            '" type="number" min="0" max="500" inputmode="numeric" placeholder="—" data-v24-value="'+u+'" value="'+(v?.quantity??'')+'"></label>'+
-           '</td>';
+           hint+'</td>';
        }
-       return '<td class="v24-cell v24-read"><strong>'+(v?.quantity??'—')+'</strong></td>';
+       return '<td class="v24-cell v24-read"><strong>'+(v?.quantity??'—')+'</strong>'+hint+'</td>';
      }).join('');
      return '<tr class="v24-time-row'+(child?' v24-child':'')+(custom?' v28-extra-slot':'')+'" data-v24-key="'+key+'">'+
        '<td class="v24-time"><b>'+clock(x.departure_min)+'</b>'+
@@ -182,9 +184,9 @@
    return '<div class="v24-wrap v307-compact" data-v24-active="'+who+'" data-v307-render="clock-sorted"><div class="v24-heading">'+
      '<div><h2>XE GIAO CA</h2><p>CHỈ NHẬP SỐ NGƯỜI THEO GIỜ XE</p></div>'+
      '<div class="v24-access">'+(editablePart?'NHẬP: '+activeField:'CHỈ XEM')+'</div></div>'+
-     makeGrid('NHA_CXR',assemble(rows,lines),who)+makeGrid('CXR_NHA',assemble(rows,lines),who)+
+     makeGrid('NHA_CXR',assemble(effectiveRows(),lines),who)+makeGrid('CXR_NHA',assemble(effectiveRows(),lines),who)+
      (editablePart?'<div class="v214-actions"><span>Lưu số người của phòng ở cả hai chiều xe và lý do xe bổ sung đã chỉnh sửa.</span><button type="button" class="primary" data-v24-save-all>LƯU TẤT CẢ THAY ĐỔI</button></div>':'')+
-     '<p class="v24-footer">Ô trống là chưa xác nhận; 0 là xác nhận không có người. Tổng tạm tính ký hiệu ~ khi chưa đủ 4 phòng. Việc điều xe do Điều hành quyết định.</p>'+
+     '<p class="v24-footer">MĐ = mặc định QA/IT: T2–T7 3 QA + 1 IT; CN 1 IT; xe 07:00 đi / 16:30 về. Dữ liệu đã lưu được ưu tiên. Ô trống là chưa xác nhận; 0 là xác nhận không có người. Tổng tạm tính ký hiệu ~ khi chưa đủ 4 phòng. Việc điều xe do Điều hành quyết định.</p>'+
      '<div class="v24-status" role="status"></div></div>';
  }
  function mount(){
@@ -225,7 +227,7 @@
    mount();const date=$('day')?.value;if(!date)return;
    // Render the core table immediately. Missing network access/permissions
    // must never make the entire timetable and illustrated bus panel vanish.
-   if(activeDate!==date){rows=[];lines=[];activeDate=date;}
+   if(activeDate!==date){rows=[];lines=[];loadedDate='';activeDate=date;}
    show();
    const req=++sequence;
    const [a,b]=await Promise.all([
@@ -239,7 +241,7 @@
          '. Bảng giờ vẫn hiển thị, nhưng không xác nhận nguồn khi chưa đồng bộ.';
      return;
    }
-   activeDate=date;rows=a.data||[];lines=b.data||[];
+   activeDate=date;loadedDate=date;rows=a.data||[];lines=b.data||[];
    show();
    window.SagsShuttleExport?.renderPreview?.();
  }
@@ -283,7 +285,7 @@
    const fields=[...wrap.querySelectorAll('input[data-v24-value]')].filter(x=>editable(who,x.dataset.v24Value));
    for(const el of fields){
      const key=el.closest('[data-v24-key]')?.dataset.v24Key;
-     const saved=rows.find(x=>x.unit===el.dataset.v24Value&&partKey(x)===key);
+     const saved=effectiveRows().find(x=>x.unit===el.dataset.v24Value&&partKey(x)===key);
      if(String(el.value||'').trim()!==String(saved?.quantity??''))return true;
    }
    return [...wrap.querySelectorAll('input[data-v28-reason]')].some(el=>{
@@ -293,7 +295,7 @@
  }
  async function saveAll(wrap,who){
    const date=$('day')?.value;
-   if(date!==activeDate)throw Error('Ngày xe đã thay đổi. Vui lòng tải lại trước khi lưu.');
+   if(date!==activeDate||loadedDate!==date)throw Error('Chưa đồng bộ đúng ngày xe. Vui lòng tải lại trước khi lưu.');
    const values=[...wrap.querySelectorAll('input[data-v24-value]')].map(el=>({
      key:el.closest('[data-v24-key]')?.dataset.v24Key,unit:el.dataset.v24Value,value:el.value
    }));
@@ -345,7 +347,7 @@
        const [dir,min,line]=b.dataset.v27Delete.split('|');
        const isMain=Number(line)===0;
        if(isMain&&model().isDefault(dir,Number(min)))throw Error('Không được xóa mốc xe cố định.');
-       if(!assemble(rows,lines).some(x=>partKey(x)===b.dataset.v27Delete))throw Error('Xe bổ sung không còn tồn tại. Vui lòng tải lại.');
+       if(!assemble(effectiveRows(),lines).some(x=>partKey(x)===b.dataset.v27Delete))throw Error('Xe bổ sung không còn tồn tại. Vui lòng tải lại.');
        const label=(isMain?'mốc giờ tự thêm ':'dòng bổ sung ')+clock(Number(min))+(isMain?'':' số '+line);
        if(!['ADMIN','DH'].includes(own))throw Error('Chỉ ĐH hoặc ADMIN được xóa xe đã thêm.');
        const date=activeDate;
@@ -383,7 +385,7 @@
        const reason=(e.currentTarget.querySelector('[data-v28-custom-reason="'+direction+'"]')?.value||'').trim();
        if(!reason)throw Error('Vui lòng nhập lý do thêm giờ xe (ví dụ: xe hỗ trợ họp chuyên môn).');
        if(reason.length>220)throw Error('Lý do tối đa 220 ký tự.');
-       const already=assemble(rows,lines).some(x=>x.direction===direction&&x.departure_min===minute&&x.line_no===0);
+       const already=assemble(effectiveRows(),lines).some(x=>x.direction===direction&&x.departure_min===minute&&x.line_no===0);
        if(already)throw Error('Giờ xe này đã có trong bảng; vui lòng nhập tại dòng tương ứng.');
        const {error}=await sb.rpc('ops_add_shuttle_slot',{p_date:$('day').value,p_direction:direction,p_minute:minute});
        if(error)throw Error(error.message);
@@ -416,7 +418,7 @@
    const wrap=e.currentTarget.querySelector('.v24-wrap');
    if(!tr||!wrap)return;
    const key=tr.dataset.v24Key;
-   const stored=assemble(rows,lines).find(x=>partKey(x)===key);
+   const stored=assemble(effectiveRows(),lines).find(x=>partKey(x)===key);
    if(!stored)return;
    const cells=[...tr.querySelectorAll('td.v24-cell')];
    const counts=cells.map((cell,i)=>{

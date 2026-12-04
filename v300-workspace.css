@@ -1188,3 +1188,6 @@ body:not(.v300-ready) .loginbox{max-width:440px;margin:10vh auto 0;border-radius
  #v300Root .v300-table-wrap,#v300Root .v24-table-scroll,#v300Root .v300-report-preview,#v300Root .tablewrap,#v300Root .v217-table-wrap{max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
  #v300Root .v300-report-preview .v19-report-sheet{min-width:640px}
 }
+
+/* V3.49 festive shuttle */
+#v349ShuttleGreeting{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 18px;margin:0 0 12px;border-radius:14px;background:linear-gradient(110deg,#0b493b,#17394f);color:#fff5dc;border:1px solid #e0bd79;box-shadow:0 5px 18px #0e263c33;overflow:hidden}#v349ShuttleGreeting strong{font-size:17px;line-height:1.4}#v349ShuttleGreeting button{font-size:14px!important;min-height:44px;background:#fff3d9!important;color:#234738!important;border:0;border-radius:8px;padding:8px 12px}#v349ShuttleGreeting small{display:block;color:#fff0c2;font-size:13px}.v349-default{display:block;font-size:10px!important;color:#39745e;font-weight:700}.v349-spark{display:inline-block;animation:v349twinkle 1.8s ease-in-out infinite alternate}@keyframes v349twinkle{to{opacity:.5;transform:scale(.85)}}@media(prefers-reduced-motion:reduce){.v349-spark{animation:none}}@media print{#v349ShuttleGreeting{display:none!important}}

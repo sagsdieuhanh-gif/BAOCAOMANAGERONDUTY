@@ -81,7 +81,7 @@
        (canOpen('admin')?button(main.admin):'')+
        (canOpen('norms')?'<details class="v300-nav-folder v300-nav-tools"><summary>⚙ &nbsp; CÔNG CỤ PHỤ</summary><div>'+button(main.norms)+'</div></details>':'');
       })()+
-      '</nav><div class="v300-side-bottom"><span>Quy trình: dữ liệu → nguy cơ → phương án</span><b id="v300Version">V3.48</b></div></aside>'+
+      '</nav><div class="v300-side-bottom"><span>Quy trình: dữ liệu → nguy cơ → phương án</span><b id="v300Version">V3.49</b></div></aside>'+
       '<div class="v300-main"><div class="v300-top"><div><span class="v300-kicker">DỰ BÁO ĐIỀU HÀNH · D+1</span>'+
       '<h1 id="v300Heading">Tổng quan ngày khai thác</h1><p id="v300Subheading">Thông tin cần chuẩn bị trước ngày khai thác.</p></div>'+
       '<div class="v300-tools"><div id="v300DaySlot"></div><button type="button" data-v300-command="refresh" class="v300-outline">↻ Đồng bộ</button></div></div>'+
@@ -118,6 +118,7 @@
    document.body.classList.add('v300-ready');
    root.SagsFestiveThemeV337?.refresh?.();
    try{const saved=localStorage.getItem('sags.manager.route.'+user().id);if(saved&&canOpen(saved))view=saved;}catch{}
+   if(location.hash==='#shuttle'&&canOpen('shuttle'))view='shuttle';
    refresh();return true;
  }
  function draftReset(){parkNative();const node=$('v300Page');if(node)node.innerHTML='';state=null;stateDay='';}
@@ -687,6 +688,7 @@
  }
  function render(){
    if(!mounted)return;
+   if(view!=='shuttle')root.SagsShuttleFestiveV349?.leave?.();
    parkNative();
    const nav=$('v300Nav');
    nav.querySelectorAll('[data-v300-route]').forEach(x=>x.classList.toggle('on',x.dataset.v300Route===view));
@@ -752,6 +754,7 @@
    if(k==='sources')root.SagsSecondUI?.refresh?.();
    if(k==='norms')root.SagsMinimumV231?.refresh('norms');
    if(k==='shuttle'){
+     root.SagsShuttleFestiveV349?.enter?.(node);
      // The old shuttle screen displayed exports only. V3.04 mounts the live
      // editable V24 matrix in the same tab and refreshes its confirmed data.
      root.SagsShuttleGridV24?.refresh?.();

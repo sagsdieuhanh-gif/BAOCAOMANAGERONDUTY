@@ -354,3 +354,7 @@ Tên Word/PDF tự động là DỰ BÁO KHAI THÁC NGÀY DD.MM.YYYY theo ngày 
 
 ## V3.48 – Lưu và khôi phục
 Nhập file LB đúng mẫu, chỉ thoát khi thông báo đã lưu và đọc lại được Lần 1. Ứng dụng lưu ngày/màn hình gần nhất theo tài khoản trên trình duyệt; dữ liệu nghiệp vụ nằm trên Supabase. Phòng bấm LƯU & XÁC NHẬN PHÒNG, đợi xác nhận đã lưu trên máy chủ. Nếu mạng lỗi, đồng bộ và kiểm tra trước khi nhập lại. Mobile mở MENU CHỨC NĂNG để chọn màn hình, bảng rộng vuốt ngang trong khung. Không tự lưu file Excel khác mẫu hoặc duyệt Lần 2.
+
+
+## V3.49 – Xe giao ca mùa lễ
+Mở XE GIAO CA hoặc link #shuttle. QA/IT có sẵn số mặc định ở 07:00 và 16:30 theo thứ; MĐ là mặc định, có thể nhập số khác và lưu. Nhạc lễ tự phát nếu được phép hoặc bắt đầu khi chạm màn hình; nút TẮT/BẬT NHẠC. Chỉ ĐH/ADMIN xuất GIF Giáng sinh hoặc PDF, tạm bỏ PNG. GIF không có âm thanh.

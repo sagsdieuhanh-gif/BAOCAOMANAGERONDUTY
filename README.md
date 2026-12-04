@@ -1,3 +1,7 @@
+## V3.49 – Xe giao ca Giáng sinh, nhạc lễ và GIF
+
+QA/IT mặc định 4 người T2–T7 (3 QA + 1 IT), 1 IT Chủ nhật ở 07:00 đi và 16:30 về; dữ liệu đã lưu ưu tiên. MĐ là quy ước, không phải bản ghi xác nhận. GIF thay PNG, giữ PDF; dây đèn và tuyết ở viền trên, số liệu tĩnh, nhạc Jingle Bells/Auld Lang Syne phát riêng trong web khi trình duyệt cho phép. Link #shuttle vào trực tiếp sau đăng nhập. Không thay đổi quyền xuất báo cáo.
+
 ## V3.48 – Khôi phục ngày làm việc, xác nhận lưu và mobile
 
 Lịch LB tự lưu qua RPC và đọc lại snapshot Lần 1; sau khi xác nhận, đồng bộ workspace và mở báo cáo. Ghi nhớ ngày và màn hình làm việc theo tài khoản trên trình duyệt. Giữ nguyên dữ liệu phòng; lưu phòng kiểm tra lại xác nhận trên máy chủ, bảo vệ thao tác đang lưu. Sửa lỗi mất panel khi đổi ngày và kết quả tải sai thứ tự. Mobile ≤600px dùng menu dọc thu gọn, nội dung toàn chiều rộng, font ô nhập tối thiểu 16px; desktop/tablet giữ menu bên trái. Báo cáo rộng cuộn trong vùng xem, không làm tràn trang. File Excel không đúng mẫu LB vẫn cần duyệt thủ công, Lần 2 vẫn cần duyệt.

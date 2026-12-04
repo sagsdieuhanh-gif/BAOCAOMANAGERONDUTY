@@ -8,7 +8,8 @@
  const UNITS=['DH','PVHK','KTS','QA_IT'];
  const UNIT_LABELS=['ĐH','PVHK','PVSĐ','QA & IT'];
  const missingUnits=row=>UNIT_LABELS.filter((_,i)=>!row.units[i]);
- function normalize(data,children=[]){
+ function normalize(data,children=[],date=''){
+   data=model().qaItDefaults(date,data);
    const getkey=x=>x.direction+'|'+x.departure_min+'|'+Number(x.line_no||0);
    const keys=new Map(model().defaults.map(x=>[getkey({...x,line_no:0}),{...x,line_no:0,is_custom:false}]));
    for(const x of [...data,...children].filter(z=>!(z.direction==='CXR_NHA'&&Number(z.departure_min)===510))){
@@ -42,7 +43,7 @@
      sb.from('ops_shift_transport_rows').select('direction,departure_min,line_no,reason,created_by').eq('service_date',day)
    ]);
    if(dataResult.error||rowsResult.error)throw Error((dataResult.error||rowsResult.error).message);
-   return {date:day,rows:normalize(dataResult.data||[],rowsResult.data||[])};
+   return {date:day,rows:normalize(dataResult.data||[],rowsResult.data||[],day)};
  }
 
  const LOGO_PATH='./assets/logo-sags.png';
@@ -124,9 +125,9 @@
        c.drawImage(art,sx,sy,sw,sh,15,15,dw,dh);
        c.restore();
        const gradient=c.createLinearGradient(15,0,W-15,0);
-       gradient.addColorStop(0,'rgba(3,13,30,.93)');
-       gradient.addColorStop(.54,'rgba(5,20,38,.77)');
-       gradient.addColorStop(1,'rgba(7,24,44,.28)');
+       gradient.addColorStop(0,'rgba(3,13,30,.72)');
+       gradient.addColorStop(.54,'rgba(5,20,38,.55)');
+       gradient.addColorStop(1,'rgba(7,24,44,.17)');
        c.fillStyle=gradient;c.fillRect(15,15,W-30,106);
      }
      c.fillStyle='#F4D895';
@@ -172,7 +173,7 @@
      for(let i=0;i<4;i++){
        const unit=v.units[i],ux=x+16+i*band;
        t(UNIT_LABELS[i],ux,y+82,12,festive?'#f2d098':C.muted,true);
-       t(unit?String(unit.quantity):'—',ux,y+108,24,festive?(unit?'#fff6e8':'#aebed0'):
+       t(unit?String(unit.quantity)+(unit.rule_default?' MĐ':''):'—',ux,y+108,unit?.rule_default?19:24,festive?(unit?'#fff6e8':'#aebed0'):
          unit?C.ink:C.muted,!!unit);
      }
      const status=complete?'ĐỦ 4/4 ĐƠN VỊ':any?'TẠM TÍNH '+v.confirmed+'/4':'CHỜ 4 ĐƠN VỊ';
@@ -195,7 +196,7 @@
    }else rule(outer,bottom+4,W-outer);
    t(rows.length+' MỐC XE  ·  '+confirmed+' ĐỦ XÁC NHẬN  ·  '+(rows.length-confirmed)+' CHỜ XÁC NHẬN',
      outer+(festive?11:0),bottom+29,14,festive?'#F4E2BC':C.muted,true);
-   t('Gợi ý sức chứa; chưa xác nhận xe khả dụng.',W-outer-(festive?11:0),bottom+29,13,
+   t(rows.some(x=>x.units.some(u=>u?.rule_default))?'MĐ: QA/IT mặc định · Gợi ý sức chứa':'Gợi ý sức chứa; chưa xác nhận xe khả dụng.',W-outer-(festive?11:0),bottom+29,13,
      festive?'#ECD4A7':C.muted,false,'right');
    return canvas;
  }
@@ -272,12 +273,14 @@
    buttons.forEach(b=>b.disabled=true);
    if(status)status.textContent='Đang tạo '+type.toUpperCase()+'…';
    try{
-     const [data,logo,art]=await Promise.all([fetchData(),loadLogo(),loadPremiumArt()]);
-     const img=draw(data,logo,undefined,art),base='SAGS_CXR_XE_GIAO_CA_'+data.date.replaceAll('-','');
-     if(type==='png'){
-       const blob=await new Promise((resolve,reject)=>{if(typeof img.toBlob!=='function')return reject(Error('Trình duyệt không hỗ trợ xuất ảnh PNG.'));img.toBlob(x=>x?resolve(x):reject(Error('Không tạo được ảnh PNG.')),'image/png');});
-       const url=URL.createObjectURL(blob);try{download(url,base+'.png');}finally{setTimeout(()=>URL.revokeObjectURL(url),15000);}
-       if(status)status.textContent='Đã tạo ảnh PNG xe giao ca ('+Math.round(blob.size/1024)+' KB).';return;
+     const [data,logo,art]=await Promise.all([fetchData(),loadLogo(),loadPremiumArt(type==='gif')]);
+     const img=draw(data,logo,type==='gif'?'christmas':undefined,art),base='SAGS_CXR_XE_GIAO_CA_'+data.date.replaceAll('-','');
+     if(type==='gif'){
+       const festive=root.SagsShuttleFestiveV349;
+       if(!festive)throw Error('Chưa tải bộ xuất GIF.');
+       const blob=await festive.makeGif(img,n=>{if(status)status.textContent='Đang tạo GIF '+n+'%…';});
+       const url=URL.createObjectURL(blob);try{download(url,base+'.gif');}finally{setTimeout(()=>URL.revokeObjectURL(url),15000);}
+       if(status)status.textContent='Đã tạo GIF xe giao ca ('+Math.round(blob.size/1024)+' KB).';return;
      }
      if(type!=='pdf')throw Error('Định dạng không hợp lệ.');
      if(root.SagsOfficeExportV29?.exportCanvasPdf){const result=root.SagsOfficeExportV29.exportCanvasPdf(img,base+'.pdf');if(status)status.textContent='Đã tạo PDF xe giao ca ('+Math.round(result.bytes/1024)+' KB, '+result.pages+' trang).';return;}
