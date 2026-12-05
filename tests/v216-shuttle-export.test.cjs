@@ -28,7 +28,9 @@ const assert=require('node:assert/strict');
    },
    body:{appendChild(){}}
  };
+ let sent=0;globalThis.confirm=()=>true;
  globalThis.sb={
+   functions:{invoke:async(name,{body})=>{assert.equal(name,'sags-shuttle-zalo');if(body.action==='status')return {data:{ok:true,ready:true,group_name:'NHÓM XE GIAO CA'},error:null};assert.equal(body.get('action'),'send');assert.equal(body.get('service_date'),'2026-10-30');assert.equal(body.get('confirm_group'),'NHÓM XE GIAO CA');assert.equal(body.get('file').type,'image/gif');sent++;return {data:{ok:true,message_id:'mock'},error:null};}},
    from:table=>({
      select:()=>({eq:async()=>({data:table==='ops_shift_transport_v2'?[]:[],error:null})})
    })
@@ -40,6 +42,8 @@ const assert=require('node:assert/strict');
    assert.deepEqual(messages,[],'GIF export must succeed');
    assert.ok(clicks.some(x=>x.endsWith('.gif')),'GIF must trigger download');
    assert.ok(statuses.status.textContent.includes('Đã tạo GIF'),'GIF status must acknowledge creation');
+   await globalThis.SagsShuttleExport.exportFile('zalo');assert.equal(sent,1);assert.ok(statuses.status.textContent.includes('ĐÃ GỬI ZALO'));assert.equal(clicks.length,1,'Zalo sends without a local download');
+   globalThis.confirm=()=>false;await globalThis.SagsShuttleExport.exportFile('zalo');assert.equal(sent,1,'Cancelled confirmation must not send');
    globalThis.SagsOfficeExportV29={exportCanvasPdf:()=>({bytes:2600,pages:1})};
    await globalThis.SagsShuttleExport.exportFile('pdf');
    assert.deepEqual(messages,[],'PDF must use in-app exporter without CDN');

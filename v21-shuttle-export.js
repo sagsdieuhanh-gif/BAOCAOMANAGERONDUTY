@@ -344,19 +344,51 @@
    });
    return promise;
  }
+ // Bot credentials and destination are configured only on the server.
+ async function zaloRequest(body){
+   const {data,error}=await sb.functions.invoke('sags-shuttle-zalo',{body});
+   if(error){let detail=null;try{detail=await error.context?.json?.();}catch{}
+     const code=detail?.error;
+     if(code==='DELIVERY_UNKNOWN'||code==='DELIVERY_BUSY')throw Error('Chưa rõ kết quả gửi. Kiểm tra nhóm Zalo trước khi thao tác lại.');
+     if(code==='ZALO_NOT_CONFIGURED')throw Error('Chưa cấu hình nhóm Zalo xe giao ca.');
+     if(code==='ONLY_DH_ADMIN')throw Error('Chỉ ĐH/ADMIN được gửi Zalo.');
+     if(code==='ZALO_REJECTED')throw Error('Zalo từ chối nhận file'+(detail?.code?' (mã '+detail.code+')':'')+'. Kiểm tra bot và nhóm.');
+     throw Error('Không xác nhận được kết quả từ máy chủ gửi Zalo. Kiểm tra nhóm trước khi thử lại.');
+   }
+   if(!data?.ok)throw Error('Máy chủ chưa xác nhận yêu cầu Zalo.');
+   return data;
+ }
+ let exporting=false;
  async function exportFile(type){
    if(typeof unit==='undefined'||!['DH','ADMIN'].includes(unit))throw new Error('Chỉ tài khoản ĐH/ADMIN được xuất bản báo cáo xe giao ca.');
+   if(exporting)return;exporting=true;
    const buttons=[...document.querySelectorAll('[data-v21-export]')];
    const status=document.getElementById('v21ShuttleExportStatus');
    buttons.forEach(b=>b.disabled=true);
    if(status)status.textContent='Đang tạo '+type.toUpperCase()+'…';
    try{
-     const [data,logo,art]=await Promise.all([fetchData(),loadLogo(),loadPremiumArt(type==='gif')]);
-     const img=draw(data,logo,type==='gif'?'christmas':undefined,art),base='SAGS_CXR_XE_GIAO_CA_'+data.date.replaceAll('-','');
-     if(type==='gif'){
+     const isGif=type==='gif'||type==='zalo';
+     let target=null;
+     if(type==='zalo'){
+       if(status)status.textContent='Đang kiểm tra bot Zalo…';
+       const config=await zaloRequest({action:'status'});
+       if(!config.ready||!config.group_name)throw Error('Bot chưa được cấu hình hoặc chưa xác nhận nhóm xe giao ca. Có thể xuất GIF để gửi thủ công.');
+       target=config.group_name;
+     }
+     const [data,logo,art]=await Promise.all([fetchData(),loadLogo(),loadPremiumArt(isGif)]);
+     const img=draw(data,logo,isGif?'christmas':undefined,art),base='SAGS_CXR_XE_GIAO_CA_'+data.date.replaceAll('-','');
+     if(isGif){
        const festive=root.SagsShuttleFestiveV349;
        if(!festive)throw Error('Chưa tải bộ xuất GIF.');
        const blob=await festive.makeGif(img,n=>{if(status)status.textContent='Đang tạo GIF '+n+'%…';});
+       if(type==='zalo'){
+         if(data.date!==$('day')?.value)throw Error('Ngày khai thác đã thay đổi; chưa gửi Zalo.');
+         if(!confirm('Gửi file GIF xe giao ca ngày '+data.date.split('-').reverse().join('/')+' vào nhóm Zalo: '+target+'?')){if(status)status.textContent='Đã hủy gửi Zalo.';return;}
+         if(status)status.textContent='Đang gửi GIF qua bot Zalo…';
+         const form=new FormData();form.append('action','send');form.append('service_date',data.date);form.append('confirm_group',target);form.append('file',blob,base+'.gif');
+         const result=await zaloRequest(form);
+         if(status)status.textContent=result.duplicate?'File này đã gửi trước đó; không gửi trùng.':'ĐÃ GỬI ZALO · '+target+' · '+data.date.split('-').reverse().join('/');return;
+       }
        const url=URL.createObjectURL(blob);try{download(url,base+'.gif');}finally{setTimeout(()=>URL.revokeObjectURL(url),15000);}
        if(status)status.textContent='Đã tạo GIF xe giao ca ('+Math.round(blob.size/1024)+' KB).';return;
      }
@@ -387,7 +419,7 @@
      }
           pdf.save(base+'.pdf');
    }catch(e){if(status)status.textContent='CHƯA XUẤT ĐƯỢC: '+e.message;alert('Không xuất được '+type.toUpperCase()+': '+e.message);}
-   finally{buttons.forEach(b=>b.disabled=false);}
+   finally{exporting=false;buttons.forEach(b=>b.disabled=false);}
  }
 
  function escapeHTML(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));}

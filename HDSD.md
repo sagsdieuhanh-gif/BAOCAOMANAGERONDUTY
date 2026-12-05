@@ -378,3 +378,7 @@ Jingle Bells Cheerful Band là bài mở đầu mỗi lần vào Xe giao ca. Âm
 
 ## V3.54 – Lịch sử báo cáo
 Tạo bản xem trước (ĐH/ADMIN) để lưu nội dung vào máy chủ, hoặc bấm LƯU LỊCH SỬ. Mở mục LỊCH SỬ BÁO CÁO và chọn ngày/Lần để xem bản lưu, bấm TẠO / CẬP NHẬT để trở về bản hiện hành. Xuất Word/PDF sử dụng bản đang xem và tên ngày đúng trên bản. Phần tham chiếu 7 ngày chỉ phân tích dữ liệu lịch bay đã lưu và GSE được xác nhận, không thay thế xác nhận ngày mới.
+
+
+## V3.55 – Gửi GIF xe giao ca qua Zalo
+ĐH/ADMIN chọn ngày khai thác, bấm XUẤT & GỬI ZALO, kiểm tra nhóm nhận và ngày rồi xác nhận. Trình phát gửi GIF nguyên bản dưới dạng tệp đính kèm (Zalo có thể hiển thị tệp thay vì ảnh tự chạy). Chỉ báo ĐÃ GỬI khi bot xác nhận thành công; nếu chưa rõ kết quả, kiểm tra nhóm trước khi thử lại. Không tự gửi. Nếu bot chưa cấu hình, vẫn xuất GIF/PDF như trước.

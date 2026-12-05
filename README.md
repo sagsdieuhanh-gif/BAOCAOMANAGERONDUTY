@@ -1,3 +1,7 @@
+## V3.55 – Xuất GIF và gửi Zalo trực tiếp
+
+Nút XUẤT & GỬI ZALO tạo GIF từ dữ liệu ngày đang chọn, xác nhận ngày/nhóm, gửi file gốc qua Edge Function sags-shuttle-zalo và API sendFile; không cần tải xuống. Chỉ ĐH/ADMIN đang hoạt động; không gửi tự động khi mở màn hình. Chống trùng file theo nhóm/ngày/SHA-256, không tự gửi lại khi kết quả không rõ. Cần cấu hình bot và nhóm nhận riêng ở server trước khi bật; không lưu token trên web. Xuất GIF/PDF riêng vẫn giữ nguyên.
+
 ## V3.54 – Lịch sử báo cáo và tham chiếu 7 ngày
 
 Lưu snapshot nội dung báo cáo theo ngày, Lần 1/Lần 2 riêng; ghi mới khi nội dung thay đổi, không xóa lịch sử, chống trùng bằng SHA-256. ĐH/ADMIN lưu tự động khi tạo bản xem trước và có nút LƯU LỊCH SỬ. Mở bản mới nhất mỗi ngày/lần trong 7 ngày trước và ngày đang chọn. Phân tích từ lịch đã lưu: sản lượng bình quân, cùng thứ tuần trước, cao điểm 30 phút cùng khung và GSE lặp lại có xác nhận PVSĐ. Không gọi lịch dự kiến là kết quả thực tế; dữ liệu thiếu không được coi bằng 0. Không tái tạo giả các báo cáo chưa từng lưu.
