@@ -393,10 +393,61 @@
    if(!data?.ok)throw Error('Máy chủ chưa xác nhận yêu cầu Zalo.');
    return data;
  }
+ // Personal Zalo fallback: share the original GIF, never copy a static PNG.
+ let pendingShare=null;
+ const shareStatus=()=>document.getElementById('v21ShuttleExportStatus');
+ function setShareStatus(message){const s=shareStatus();if(s)s.textContent=message;}
+ function clearShare(){pendingShare=null;const p=$('v357ShareActions');if(p){p.hidden=true;p.style.display='none';}}
+ function validPending(){
+   return pendingShare&&pendingShare.date===$('day')?.value&&typeof me!=='undefined'&&pendingShare.user===me?.id&&typeof unit!=='undefined'&&['DH','ADMIN'].includes(unit);
+ }
+ function saveGif(blob,filename){
+   const url=URL.createObjectURL(blob);try{download(url,filename);}finally{setTimeout(()=>URL.revokeObjectURL(url),15000);}
+ }
+ function canShareFile(file){
+   try{return !!(file&&root.navigator?.share&&root.navigator?.canShare?.({files:[file]}));}catch{return false;}
+ }
+ function showShareActions(){
+   const p=$('v357ShareActions');if(!p||!validPending())return;
+   p.hidden=false;p.style.display='flex';
+   const share=$('v357NativeShare'),save=$('v357SaveGif');
+   if(share){share.hidden=!canShareFile(pendingShare.file);share.style.display=share.hidden?'none':'';share.onclick=()=>nativeShare();}
+   if(save)save.onclick=()=>{if(!validPending()){clearShare();return setShareStatus('Ngày hoặc tài khoản đã thay đổi. Vui lòng xuất lại.');}saveGif(pendingShare.blob,pendingShare.filename);setShareStatus('Đã tạo file GIF. Mở Zalo và đính kèm file vừa tải.');};
+ }
+ async function nativeShare(){
+   if(!validPending()){clearShare();setShareStatus('Ngày hoặc tài khoản đã thay đổi. Vui lòng xuất lại.');return;}
+   const item=pendingShare;
+   if(!canShareFile(item.file)){showShareActions();return;}
+   try{
+     await root.navigator.share({files:[item.file],title:'SAGS CXR – XE GIAO CA '+item.date.split('-').reverse().join('/')});
+     setShareStatus('Đã mở/hoàn thành thao tác chia sẻ. Kiểm tra Zalo để xác nhận đã gửi đúng nhóm.');
+   }catch(err){
+     if(err?.name==='AbortError')setShareStatus('Đã đóng bảng chia sẻ. File GIF vẫn sẵn sàng.');
+     else setShareStatus('Không mở được chia sẻ trực tiếp. Bấm CHIA SẺ FILE GIF lại hoặc TẢI GIF và MỞ ZALO WEB.');
+     showShareActions();
+   }
+ }
+ async function sharePersonal(blob,filename,date){
+   if(date!==$('day')?.value)throw Error('Ngày khai thác đã thay đổi; chưa chia sẻ.');
+   const file=typeof File==='function'?new File([blob],filename,{type:'image/gif'}):null;
+   pendingShare={blob,file,filename,date,user:typeof me!=='undefined'?me?.id:null};
+   showShareActions();
+   if(canShareFile(file)){
+     // Long GIF encoding can consume the browser's transient activation.
+     if(root.navigator.userActivation?.isActive===false){
+       setShareStatus('GIF đã sẵn sàng. Bấm CHIA SẺ FILE GIF, chọn Zalo và nhóm nhận.');
+     }else await nativeShare();
+     return;
+   }
+   saveGif(blob,filename);
+   // If the browser blocks this popup, the explicit Zalo Web link remains available.
+   try{if(typeof root.open==='function')root.open('https://chat.zalo.me/','_blank','noopener,noreferrer');}catch{}
+   setShareStatus('Đã tải GIF. Mở Zalo Web hoặc Zalo PC, chọn nhóm và đính kèm file '+filename+'. Nếu tab không tự mở, bấm MỞ ZALO WEB.');
+ }
  let exporting=false;
  async function exportFile(type){
    if(typeof unit==='undefined'||!['DH','ADMIN'].includes(unit))throw new Error('Chỉ tài khoản ĐH/ADMIN được xuất bản báo cáo xe giao ca.');
-   if(exporting)return;exporting=true;
+   if(exporting)return;exporting=true;clearShare();
    const buttons=[...document.querySelectorAll('[data-v21-export]')];
    const status=document.getElementById('v21ShuttleExportStatus');
    buttons.forEach(b=>b.disabled=true);
@@ -406,9 +457,9 @@
      let target=null;
      if(type==='zalo'){
        if(status)status.textContent='Đang kiểm tra bot Zalo…';
-       const config=await zaloRequest({action:'status'});
-       if(!config.ready||!config.group_name)throw Error('Bot chưa được cấu hình hoặc chưa xác nhận nhóm xe giao ca. Có thể xuất GIF để gửi thủ công.');
-       target=config.group_name;
+       // No send has been attempted: a status failure can safely fall back to personal sharing.
+       try{const config=await zaloRequest({action:'status'});if(config.ready&&config.group_name)target=config.group_name;}catch{}
+       if(!target&&status)status.textContent='Bot chưa sẵn sàng · tạo GIF để chia sẻ qua Zalo cá nhân…';
      }
      const [data,logo,art]=await Promise.all([fetchData(),loadLogo(),loadPremiumArt(isGif)]);
      const img=draw(data,logo,isGif?'christmas':undefined,art),base='SAGS_CXR_XE_GIAO_CA_'+data.date.replaceAll('-','');
@@ -417,6 +468,7 @@
        if(!festive)throw Error('Chưa tải bộ xuất GIF.');
        const blob=await festive.makeGif(img,n=>{if(status)status.textContent='Đang tạo GIF '+n+'%…';});
        if(type==='zalo'){
+         if(!target){await sharePersonal(blob,base+'.gif',data.date);return;}
          if(data.date!==$('day')?.value)throw Error('Ngày khai thác đã thay đổi; chưa gửi Zalo.');
          if(!confirm('Gửi file GIF xe giao ca ngày '+data.date.split('-').reverse().join('/')+' vào nhóm Zalo: '+target+'?')){if(status)status.textContent='Đã hủy gửi Zalo.';return;}
          if(status)status.textContent='Đang gửi GIF qua bot Zalo…';
@@ -424,7 +476,7 @@
          const result=await zaloRequest(form);
          if(status)status.textContent=result.duplicate?'File này đã gửi trước đó; không gửi trùng.':'ĐÃ GỬI ZALO · '+target+' · '+data.date.split('-').reverse().join('/');return;
        }
-       const url=URL.createObjectURL(blob);try{download(url,base+'.gif');}finally{setTimeout(()=>URL.revokeObjectURL(url),15000);}
+       saveGif(blob,base+'.gif');
        if(status)status.textContent='Đã tạo GIF xe giao ca ('+Math.round(blob.size/1024)+' KB).';return;
      }
      if(type!=='pdf')throw Error('Định dạng không hợp lệ.');

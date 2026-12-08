@@ -386,3 +386,7 @@ Tạo bản xem trước (ĐH/ADMIN) để lưu nội dung vào máy chủ, ho�
 
 ## V3.56 – Thiệp Noel xe giao ca
 Bản xuất GIF và gửi Zalo sử dụng mẫu cây thông có quà, viền vàng, lời chúc Giáng sinh. Hiệu ứng ánh sáng chậm khoảng 9 giây/chu kỳ, chỉ vùng trang trí chuyển động. Ngày và số liệu luôn theo ngày khai thác đã chọn.
+
+
+## V3.57 – Xuất ảnh và gửi Zalo
+Bấm XUẤT ẢNH & GỬI ZALO. Nếu đã cấu hình bot, xác nhận nhóm/ngày để gửi thẳng. Nếu chưa, trên thiết bị hỗ trợ chọn Zalo trong bảng chia sẻ file; nếu cần bấm CHIA SẺ FILE GIF một lần nữa. Trên PC không hỗ trợ chia sẻ file, GIF được tải xuống và thử mở Zalo Web; chọn nhóm rồi đính kèm file vừa tải qua Zalo Web/PC. Nếu popup bị chặn, dùng nút MỞ ZALO WEB. Chỉ tải GIF khi không muốn gửi. Không tự gửi bằng tài khoản Zalo cá nhân.

@@ -1,3 +1,7 @@
+## V3.57 – Xuất ảnh và mở Zalo trong cùng thao tác
+
+Nút chính XUẤT ẢNH & GỬI ZALO ưu tiên gửi qua bot đã cấu hình, vẫn xác nhận đúng nhóm/ngày; nếu bot chưa sẵn sàng, dùng Web Share API gửi nguyên file GIF tới ứng dụng người dùng chọn. Nếu trình duyệt yêu cầu thao tác chạm mới, hiện CHIA SẺ FILE GIF. PC không hỗ trợ chia sẻ tệp: tải GIF và thử mở Zalo Web, có liên kết mở lại và nút tải. Không tự thao tác tài khoản Zalo cá nhân, không báo đã gửi nếu chỉ mở bảng chia sẻ. Không fallback sau khi bot đã bắt đầu gửi để tránh trùng. CHỈ TẢI GIF và PDF vẫn giữ.
+
 ## V3.56 – Thiệp Noel xe giao ca / GIF chậm
 
 Áp dụng cây thông, nơ đỏ, hộp quà từ mẫu duyệt; header xanh thông ánh vàng, logo SAGS gốc, ngày khai thác và quân số động theo dữ liệu thật. Tuyết nhẹ và đèn thở chậm, 40 khung × 220ms, chu kỳ khoảng 9 giây, không nhấp nháy nhanh. Giữ chức năng GIF/PDF và gửi Zalo.
