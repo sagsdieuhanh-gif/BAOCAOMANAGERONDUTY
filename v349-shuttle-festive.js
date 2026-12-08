@@ -162,22 +162,30 @@
  async function makeGif(source,progress=()=>{}){
   const w=source.width,h=source.height;if(w*h>16000000)throw Error('Bảng quá dài để tạo GIF. Hãy xuất PDF.');
   const full=source.getContext('2d'),rgba=full.getImageData(0,0,w,h).data,pal=paletteFor(rgba),out=encoder(w,h,pal);
-  out.frame(indices(rgba,pal),w,h,0,0,12);
-  // Animate only the reserved fir ornament. No report text or number is repainted.
-  const x=782,y=30,ww=184,hh=134,strip=document.createElement('canvas');strip.width=ww;strip.height=hh;
-  const c=strip.getContext('2d',{willReadFrequently:true}),frames=32;
+  const delay=22; // 220ms per frame, gentle ~9s cycle
+  out.frame(indices(rgba,pal),w,h,0,0,delay);
+  // Slow breathing light and falling snow within the tree only.
+  const x=694,y=30,ww=296,hh=222,strip=document.createElement('canvas');strip.width=ww;strip.height=hh;
+  const c=strip.getContext('2d',{willReadFrequently:true}),frames=40;
   for(let f=0;f<frames;f++){
    c.drawImage(source,x,y,ww,hh,0,0,ww,hh);
-   for(let j=0;j<12;j++){
-    const px=8+(j*47)%168,py=7+(j*29+f*3.75)%120;
-    c.globalAlpha=.22+.55*(.5+.5*Math.sin((j*1.7+f/frames*Math.PI*2)));
-    c.fillStyle='#FFF7E3';c.beginPath();c.arc(px,py,1+j%2,0,Math.PI*2);c.fill();
+   const phase=f/frames*Math.PI*2;
+   for(let j=0;j<19;j++){
+    const px=5+(j*61)%286+Math.sin(phase+j)*3,py=(j*53+f*5.55)%222;
+    const fade=Math.min(1,py/18,(222-py)/18);
+    c.globalAlpha=fade*(.24+.16*(.5+.5*Math.cos(phase+j*.8)));
+    c.fillStyle='#FFF7E3';c.beginPath();c.arc(px,py,1+j%3*.55,0,Math.PI*2);c.fill();
    }
-   for(const [j,px,py] of [[0,92,13],[1,56,82],[2,127,102],[3,48,113]]){
-    const a=.18+.82*(.5+.5*Math.cos(f/frames*Math.PI*2+j*1.6)),len=3+5*a;
-    c.globalAlpha=a;c.strokeStyle='#E9D8B5';c.lineWidth=1.2;c.beginPath();c.moveTo(px-len,py);c.lineTo(px+len,py);c.moveTo(px,py-len);c.lineTo(px,py+len);c.stroke();
+   for(const [j,px,py] of [[0,149,20],[1,122,72],[2,177,94],[3,103,121],[4,195,149],[5,72,173],[6,160,192]]){
+    const a=.15+.45*(.5+.5*Math.cos(phase+j*.85));
+    if(typeof c.createRadialGradient==='function'){
+     const glow=c.createRadialGradient(px,py,0,px,py,j===0?18:9);
+     glow.addColorStop(0,'#FFF2BD');glow.addColorStop(1,'rgba(255,205,110,0)');
+     c.globalAlpha=a;c.fillStyle=glow;c.beginPath();c.arc(px,py,j===0?18:9,0,Math.PI*2);c.fill();
+    }
+    c.globalAlpha=a*.7;c.fillStyle='#FFF4D0';c.beginPath();c.arc(px,py,j===0?2.6:1.6,0,Math.PI*2);c.fill();
    }
-   c.globalAlpha=1;out.frame(indices(c.getImageData(0,0,ww,hh).data,pal),ww,hh,x,y,12);
+   c.globalAlpha=1;out.frame(indices(c.getImageData(0,0,ww,hh).data,pal),ww,hh,x,y,delay);
    progress(Math.round((f+1)/frames*100));await new Promise(resolve=>setTimeout(resolve,0));
   }
   return out.finish();

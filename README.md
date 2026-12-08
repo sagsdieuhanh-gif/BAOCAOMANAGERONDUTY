@@ -1,3 +1,7 @@
+## V3.56 – Thiệp Noel xe giao ca / GIF chậm
+
+Áp dụng cây thông, nơ đỏ, hộp quà từ mẫu duyệt; header xanh thông ánh vàng, logo SAGS gốc, ngày khai thác và quân số động theo dữ liệu thật. Tuyết nhẹ và đèn thở chậm, 40 khung × 220ms, chu kỳ khoảng 9 giây, không nhấp nháy nhanh. Giữ chức năng GIF/PDF và gửi Zalo.
+
 ## V3.55 – Xuất GIF và gửi Zalo trực tiếp
 
 Nút XUẤT & GỬI ZALO tạo GIF từ dữ liệu ngày đang chọn, xác nhận ngày/nhóm, gửi file gốc qua Edge Function sags-shuttle-zalo và API sendFile; không cần tải xuống. Chỉ ĐH/ADMIN đang hoạt động; không gửi tự động khi mở màn hình. Chống trùng file theo nhóm/ngày/SHA-256, không tự gửi lại khi kết quả không rõ. Cần cấu hình bot và nhóm nhận riêng ở server trước khi bật; không lưu token trên web. Xuất GIF/PDF riêng vẫn giữ nguyên.

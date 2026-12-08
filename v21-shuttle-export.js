@@ -66,14 +66,14 @@
        const image=new Image();
        image.onload=()=>resolve(image.naturalWidth>0?image:null);
        image.onerror=()=>resolve(null);
-       image.src='./assets/holiday/apron-detail.webp';
+       image.src='./assets/holiday/tree-card-v356.webp';
      });
    }
    return premiumArtPromise;
  }
  // V3.51 — Premium editorial holiday report. Operational text is always static.
- function drawHoliday(input,logo,season){
-   const W=1300,M=40,G=24,CW=(W-M*2-G)/2,top=232,rowH=155,step=165;
+ function drawHoliday(input,logo,season,art){
+   const W=1300,M=40,G=24,CW=(W-M*2-G)/2,top=318,rowH=155,step=165;
    const rows=input.rows||[],go=rows.filter(x=>x.direction==='NHA_CXR'),back=rows.filter(x=>x.direction==='CXR_NHA');
    const max=Math.max(go.length,back.length);if(max>65)throw Error('Quá nhiều mốc xe cho một ảnh.');
    const bottom=top+max*step,H=bottom+89,canvas=document.createElement('canvas');
@@ -93,28 +93,63 @@
    function line(x,y,x2,y2,color=P.line,width=1){c.beginPath();c.strokeStyle=color;c.lineWidth=width;c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();}
    const date=name(input.date);
    c.fillStyle=P.paper;c.fillRect(0,0,W,H);
-   box(20,20,W-40,154,14,P.green);
-   box(42,42,86,86,12,P.white);
-   const ratio=Math.min(69/logo.naturalWidth,69/logo.naturalHeight);
-   c.drawImage(logo,85-logo.naturalWidth*ratio/2,85-logo.naturalHeight*ratio/2,logo.naturalWidth*ratio,logo.naturalHeight*ratio);
-   text('SAGS CXR  /  GROUND SERVICES',150,46,15,P.lightGold,true);
-   text('XE GIAO CA',150,85,45,P.white,true);
-   text(season==='newyear'?'HAPPY NEW YEAR 2027':'MERRY CHRISTMAS  •  HAPPY NEW YEAR 2027',152,133,21,P.lightGold,true,'left',610);
-   // Elegant champagne fir confined to a reserved ornament zone.
-   const tx=874;
-   for(let k=0;k<4;k++){
-     const yy=49+k*22,ww=20+k*12;
-     line(tx,yy,tx-ww,yy+25,P.gold,2);line(tx,yy,tx+ww,yy+25,P.gold,2);
+   // Christmas-card header: approved photographic tree artwork + live text/logo.
+   const gradient=c.createLinearGradient(20,20,1280,260);
+   gradient.addColorStop(0,'#072B20');gradient.addColorStop(.52,'#104A32');gradient.addColorStop(1,'#06281F');
+   box(20,20,W-40,242,17,gradient,'#BBA066');
+   box(26,26,W-52,230,14,null,'#D2B678');
+   // Warm, low-contrast bokeh keeps the title and date legible.
+   if(typeof c.createRadialGradient==='function'){
+     for(let j=0;j<30;j++){
+       const x=45+(j*163)%1200,y=36+(j*67)%202,r=6+(j*7)%18;
+       const glow=c.createRadialGradient(x,y,0,x,y,r);
+       glow.addColorStop(0,'rgba(246,205,126,.17)');glow.addColorStop(1,'rgba(246,205,126,0)');
+       c.fillStyle=glow;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+     }
    }
-   line(tx,137,tx,150,P.gold,2);line(tx-11,150,tx+11,150,P.gold,2);
-   c.fillStyle=P.lightGold;c.beginPath();c.arc(tx,43,4,0,Math.PI*2);c.fill();
-   box(978,43,254,108,10,P.dark,P.gold);
-   text('NGÀY KHAI THÁC',1105,68,15,P.lightGold,true,'center');
-   text(date,1105,109,32,P.white,true,'center');
-   line(40,181,1260,181,P.gold,2);
+   box(44,68,102,102,12,P.white);
+   const ratio=Math.min(84/logo.naturalWidth,84/logo.naturalHeight);
+   c.drawImage(logo,95-logo.naturalWidth*ratio/2,119-logo.naturalHeight*ratio/2,logo.naturalWidth*ratio,logo.naturalHeight*ratio);
+   text('SAGS CXR / GROUND SERVICES',170,65,20,'#E9D6AA',true);
+   c.font='700 53px Georgia, Times New Roman, serif';c.fillStyle='#FFF8E7';c.textAlign='left';c.textBaseline='middle';
+   c.fillText('XE GIAO CA',168,119,520);
+   text(season==='newyear'?'HAPPY NEW YEAR 2027':'MERRY CHRISTMAS  •  HAPPY NEW YEAR 2027',170,173,21,'#EBD5A5',true,'left',510);
+   // Gold light trail below the greeting; never crosses any operational text.
+   for(let j=0;j<3;j++){
+     c.beginPath();c.strokeStyle=['#A58B48','#D5B774','#F2D89A'][j];c.lineWidth=j===2?1:1.8;
+     c.moveTo(43,232+j*3);c.bezierCurveTo(214,199+j*3,347,250-j*3,498,222+j*3);
+     c.bezierCurveTo(606,205+j*3,653,215+j*3,731,238+j*3);c.stroke();
+   }
+   for(let j=0;j<19;j++){
+     const x=48+j*35,y=228+8*Math.sin(j*.75);
+     c.fillStyle=j%3===0?'#FFF1BE':'#BA9C61';c.beginPath();c.arc(x,y,j%4===0?2.5:1.2,0,Math.PI*2);c.fill();
+   }
+   function flake(x,y,r){
+     for(let j=0;j<6;j++){const a=j*Math.PI/3;line(x,y,x+Math.cos(a)*r,y+Math.sin(a)*r,'#D6B978',1.4);}
+   }
+   flake(675,56,12);flake(56,43,7);flake(1243,229,9);
+   // The real logo/date are never part of this illustration.
+   if(art?.naturalWidth>0&&art?.naturalHeight>0){
+     const tw=280,th=tw*art.naturalHeight/art.naturalWidth;
+     c.drawImage(art,704,Math.max(30,249-th),tw,Math.min(219,th));
+   }else{
+     // Fallback only for a failed asset load; production uses the approved tree.
+     for(let j=0;j<4;j++){const yy=56+j*34,ww=34+j*21;c.fillStyle=['#37754D','#2B6545','#1E5237','#15432E'][j];c.beginPath();c.moveTo(844,yy);c.lineTo(844-ww,yy+68);c.lineTo(844+ww,yy+68);c.closePath();c.fill();}
+     for(let j=0;j<15;j++){c.fillStyle=j%2?'#D6B56C':'#B74335';c.beginPath();c.arc(844+Math.sin(j*2.4)*(15+j*4),91+j*9,4.5,0,Math.PI*2);c.fill();}
+     flake(844,49,11);
+   }
+   box(998,71,250,132,13,'#092E23','#E0C28B');
+   text('NGÀY KHAI THÁC',1123,101,17,'#EBD5A5',true,'center');
+   text(date,1123,151,34,'#FFF8E7',true,'center');
+   // Small gold bow beneath the date, with a holly sprig at the corner.
+   c.strokeStyle='#D9B977';c.lineWidth=1.6;c.beginPath();c.moveTo(1123,181);c.bezierCurveTo(1102,162,1098,190,1123,181);c.bezierCurveTo(1148,190,1144,162,1123,181);c.stroke();
+   line(1123,181,1114,193,'#D9B977',1.6);line(1123,181,1132,193,'#D9B977',1.6);
+   for(let j=0;j<3;j++){c.fillStyle='#2D7548';c.beginPath();c.moveTo(1230,71);c.quadraticCurveTo(1205+j*12,43+j*4,1221+j*11,59);c.quadraticCurveTo(1238+j*2,60,1230,71);c.fill();}
+   for(let j=0;j<3;j++){c.fillStyle='#B43F36';c.beginPath();c.arc(1228+j*5,70+j%2*6,4.5,0,Math.PI*2);c.fill();}
+   line(40,274,1260,274,P.gold,1.5);
    function heading(x,title,sub,count){
-     text(title,x,207,23,P.green,true,'left',CW-102);
-     text(sub+'  /  '+count+' MỐC',x+CW,207,12,P.muted,true,'right',110);
+     text(title,x,294,23,P.green,true,'left',CW-102);
+     text(sub+'  /  '+count+' MỐC',x+CW,294,12,P.muted,true,'right',110);
    }
    heading(M,'NHA TRANG → CAM RANH','ĐI',go.length);
    heading(M+CW+G,'CAM RANH → NHA TRANG','VỀ',back.length);
@@ -153,7 +188,7 @@
    const season=overrideSeason||root.SagsFestiveThemeV337?.currentSeason?.()||'';
    const festive=season==='christmas'||season==='newyear';
    if(!logo||!logo.naturalWidth)throw Error('Chưa có logo SAGS để xuất bảng xe giao ca.');
-   if(festive)return drawHoliday(input,logo,season);
+   if(festive)return drawHoliday(input,logo,season,art);
    const rows=input.rows||[];
    const go=rows.filter(x=>x.direction==='NHA_CXR');
    const back=rows.filter(x=>x.direction==='CXR_NHA');
@@ -431,7 +466,7 @@
      const [data,logo,art]=await Promise.all([fetchData(),loadLogo(),loadPremiumArt()]);
      const canvas=draw(data,logo,undefined,art);
      const image=document.createElement('img');
-     image.alt='Bảng tổng hợp xe giao ca đúng bản xuất PNG/PDF, gồm ĐH, PVHK, PVSĐ, QA & IT.';
+     image.alt='Bảng tổng hợp xe giao ca đúng bản xuất GIF/PDF, gồm ĐH, PVHK, PVSĐ, QA & IT.';
      const blob=await new Promise((resolve,reject)=>{if(typeof canvas.toBlob!=='function')return reject(Error('Thiết bị không hỗ trợ ảnh PNG.'));canvas.toBlob(x=>x?resolve(x):reject(Error('Không tạo được ảnh xem trước.')),'image/png');});
      const url=URL.createObjectURL(blob);image.src=url;
      image.onload=()=>URL.revokeObjectURL(url);
@@ -450,5 +485,5 @@
      b.dataset.v21Bound='1';b.onclick=()=>exportFile(b.dataset.v21Export);
    });
  }
- root.SagsShuttleExport={exportFile,bind,renderPreview,previewSeasonalSample,_test:{normalize,draw,drawHoliday}};
+ root.SagsShuttleExport={exportFile,bind,renderPreview,previewSeasonalSample,_test:{normalize,draw,drawHoliday,loadPremiumArt}};
 })(typeof window!=='undefined'?window:globalThis);

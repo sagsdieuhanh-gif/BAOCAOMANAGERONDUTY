@@ -58,7 +58,8 @@ const dir=path.join(root,'tests','ui-artifacts');fs.mkdirSync(dir,{recursive:tru
     const gif=await page.evaluate(async()=>{
       const logo=new Image();logo.src='./assets/logo-sags.png';await logo.decode();
       const api=window.SagsShuttleExport._test,rows=api.normalize([],[],'2026-12-06');
-      const canvas=api.draw({date:'2026-12-06',rows},logo,'christmas');
+      const art=await api.loadPremiumArt(true);if(!art?.naturalWidth)throw Error('Missing approved Christmas tree artwork');
+      const canvas=api.draw({date:'2026-12-06',rows},logo,'christmas',art);
       const blob=await window.SagsShuttleFestiveV349.makeGif(canvas);
       const url=URL.createObjectURL(blob);try{const image=new Image();image.src=url;await image.decode();return {w:image.naturalWidth,h:image.naturalHeight,size:blob.size,bytes:Array.from(new Uint8Array(await blob.arrayBuffer()))};}finally{URL.revokeObjectURL(url);}
     });

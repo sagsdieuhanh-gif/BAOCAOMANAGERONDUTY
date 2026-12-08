@@ -36,3 +36,5 @@ assert.equal(m.qaItDefaults('2026-12-06',[{unit:'QA_IT',direction:'NHA_CXR',depa
 assert.equal(f.tracks.length,4);assert.ok(f.tracks.every(x=>x.url.startsWith('https://')&&x.license));assert.equal(f.tracks[0].title,'Jingle Bells · Cheerful Band');const musicSource=fs.readFileSync('v349-shuttle-festive.js','utf8');assert.ok(!musicSource.includes('createOscillator'));assert.ok(musicSource.includes('v352NextTrack')&&musicSource.includes('audio.play()'));
 
 assert.ok(musicSource.includes('audio.volume=1;'));assert.ok(musicSource.includes('if(!active){stop();track=0;'));
+
+assert.ok(musicSource.includes('const delay=22')&&musicSource.includes('frames=40'));assert.ok(fs.statSync('assets/holiday/tree-card-v356.webp').size>3000);

@@ -382,3 +382,7 @@ Tạo bản xem trước (ĐH/ADMIN) để lưu nội dung vào máy chủ, ho�
 
 ## V3.55 – Gửi GIF xe giao ca qua Zalo
 ĐH/ADMIN chọn ngày khai thác, bấm XUẤT & GỬI ZALO, kiểm tra nhóm nhận và ngày rồi xác nhận. Trình phát gửi GIF nguyên bản dưới dạng tệp đính kèm (Zalo có thể hiển thị tệp thay vì ảnh tự chạy). Chỉ báo ĐÃ GỬI khi bot xác nhận thành công; nếu chưa rõ kết quả, kiểm tra nhóm trước khi thử lại. Không tự gửi. Nếu bot chưa cấu hình, vẫn xuất GIF/PDF như trước.
+
+
+## V3.56 – Thiệp Noel xe giao ca
+Bản xuất GIF và gửi Zalo sử dụng mẫu cây thông có quà, viền vàng, lời chúc Giáng sinh. Hiệu ứng ánh sáng chậm khoảng 9 giây/chu kỳ, chỉ vùng trang trí chuyển động. Ngày và số liệu luôn theo ngày khai thác đã chọn.
