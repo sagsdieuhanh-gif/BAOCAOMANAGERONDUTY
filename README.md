@@ -1,3 +1,7 @@
+## V3.60 – Một giao diện MANAGER duy nhất
+
+Gỡ module điều hướng V2.20 khỏi trang chạy thật, không tạo hub cũ. Các DOM phụ trợ còn cần cho engine nhập lịch/xuất báo cáo nằm trong vùng inert riêng, không thể hiển thị hoặc nhận thao tác; chỉ chuyển đúng công cụ còn dùng sang workspace. Khởi động xác thực sau khi tải đủ module; dựng workspace trước khi mở app, không fallback sang giao diện cũ nếu thiếu module hoặc mạng lỗi. Giữ sidebar, các phòng, phân tích, báo cáo, xe giao ca, dữ liệu và quyền hiện hành.
+
 ## V3.59 – Lý do xe bổ sung bắt buộc và truy vết
 
 Mỗi giờ xe bổ sung phải có lý do thực tế, lưu cùng mốc giờ trong một RPC. Hiển thị lý do trực tiếp trên bảng và từng thẻ GIF/PDF, tự tăng chiều cao để không cắt chữ. Cảnh báo đỏ nếu dữ liệu cũ thiếu lý do. Audit CREATE/UPDATE/DELETE lưu lý do trước/sau, tài khoản, đơn vị, thời điểm, chỉ ĐH/ADMIN được đọc; không tự tạo lý do. Giữ quy trình xác nhận xóa và chức năng khác.

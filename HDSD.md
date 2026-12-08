@@ -398,3 +398,7 @@ Bấm TẢI ẢNH để tải GIF Giáng sinh theo ngày khai thác, sau đó g�
 
 ## V3.59 – Lý do xe bổ sung
 Khi thêm giờ xe, ghi rõ nhu cầu thực tế, đơn vị/chuyến bay liên quan nếu có, tối đa 220 ký tự. Không để trống. Lý do hiện tại dòng xe và trên GIF/PDF; sửa trong Quản lý giờ bổ sung rồi lưu. Máy chủ lưu vết tạo/sửa/xóa lý do, không ghi đè lịch sử. Dữ liệu cũ thiếu lý do phải bổ sung theo thực tế, không tự điền.
+
+
+## V3.60 – Giao diện duy nhất
+Sau đăng nhập chỉ sử dụng menu MANAGER mới. Các màn hình cũ không được mở lại khi đồng bộ, đổi ngày hay lỗi mạng. Khi chưa tải được dữ liệu, bấm Đồng bộ. Không thay đổi các biểu mẫu, dữ liệu hoặc chức năng xuất ảnh.

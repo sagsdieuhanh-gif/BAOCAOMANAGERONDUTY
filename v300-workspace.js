@@ -81,7 +81,7 @@
        (canOpen('admin')?button(main.admin):'')+
        (canOpen('norms')?'<details class="v300-nav-folder v300-nav-tools"><summary>⚙ &nbsp; CÔNG CỤ PHỤ</summary><div>'+button(main.norms)+'</div></details>':'');
       })()+
-      '</nav><div class="v300-side-bottom"><span>Quy trình: dữ liệu → nguy cơ → phương án</span><b id="v300Version">V3.59</b></div></aside>'+
+      '</nav><div class="v300-side-bottom"><span>Quy trình: dữ liệu → nguy cơ → phương án</span><b id="v300Version">V3.60</b></div></aside>'+
       '<div class="v300-main"><div class="v300-top"><div><span class="v300-kicker">DỰ BÁO ĐIỀU HÀNH · D+1</span>'+
       '<h1 id="v300Heading">Tổng quan ngày khai thác</h1><p id="v300Subheading">Thông tin cần chuẩn bị trước ngày khai thác.</p></div>'+
       '<div class="v300-tools"><div id="v300DaySlot"></div><button type="button" data-v300-command="refresh" class="v300-outline">↻ Đồng bộ</button></div></div>'+
@@ -89,7 +89,7 @@
  '<div><small>SAGS CXR · GROUND SERVICES</small><h2>MANAGER ON DUTY · <span id="sagsPremiumGreeting">Merry Christmas</span></h2>'+
  '<p>Chủ động dự báo · Phối hợp khai thác · An toàn phục vụ</p></div></section>'+
  '<div id="v300Busy" class="v300-loading" hidden>Đang đối chiếu nguồn dữ liệu đã xác nhận…</div>'+
-      '<div id="v300Page"></div><div id="v300LegacyDock" hidden></div><div class="v300-foot"><span id="v300Status" role="status" aria-live="polite"></span>'+
+      '<div id="v300Page"></div><div id="v300LegacyDock" hidden inert aria-hidden="true" style="display:none!important"></div><div class="v300-foot"><span id="v300Status" role="status" aria-live="polite"></span>'+
       '<span>Chưa đủ căn cứ = CHỜ XÁC NHẬN · Không tự kết luận đủ</span></div></div></div>';
  }
  function mount(){
@@ -99,7 +99,7 @@
      const rootNode=document.createElement('div');rootNode.id='v300Root';
      rootNode.innerHTML=layout();app.prepend(rootNode);
      root.SagsFestiveThemeV337?.refresh?.();
-     const toolbar=app.querySelector(':scope > .panel.row.space');
+     const toolbar=$('managerCompat')?.querySelector(':scope > .panel.row.space');
      if(toolbar){$('v300DaySlot').appendChild(toolbar);}
      rootNode.addEventListener('click',handleClick);
      rootNode.addEventListener('input',event=>{
@@ -119,6 +119,11 @@
    root.SagsFestiveThemeV337?.refresh?.();
    try{const saved=localStorage.getItem('sags.manager.route.'+user().id);if(saved&&canOpen(saved))view=saved;}catch{}
    if(location.hash==='#shuttle'&&canOpen('shuttle'))view='shuttle';
+   if(!canOpen(view))view='overview';
+   // Native tools are usable even while forecast data is loading; no old shell fallback.
+   if(['shuttle','sources','norms','admin'].includes(view)){render();}
+   else if(state&&stateDay===date())render();
+   else $('v300Page').innerHTML=wrapPanel('Đang đồng bộ dữ liệu','','<p class="v300-empty">Chọn chức năng từ menu MANAGER hoặc bấm Đồng bộ nếu chưa có dữ liệu.</p>');
    refresh();return true;
  }
  function draftReset(){parkNative();const node=$('v300Page');if(node)node.innerHTML='';state=null;stateDay='';}
@@ -695,6 +700,10 @@
    const obj=NAV.find(x=>x[0]===view)||NAV[0];
    $('v300Heading').textContent=obj[1];
    $('v300Subheading').textContent=obj[3];
+   if(!state||stateDay!==date()){
+     if(['sources','norms','shuttle','admin'].includes(view))return attachLegacy(view);
+     $('v300Page').innerHTML=wrapPanel('Chưa đồng bộ dữ liệu','','<p class="v300-empty">Bấm Đồng bộ để tải dữ liệu đúng ngày khai thác.</p>');return;
+   }
    if(view==='overview')return renderOverview();
    if(Object.keys(tagUnit).includes(view))return renderDepartment(view);
    if(view==='analysis')return renderAnalysis();

@@ -37,5 +37,7 @@ assert.ok(js.includes('data-v300-command="mobile-menu"')&&css.includes('.v348-me
 assert.ok(css.includes('@media screen and (max-width:600px)'));
 assert.ok(js.includes('function draftReset(){parkNative();'),'Date changes must not delete mounted legacy source panels');
 assert.ok(js.includes('ticket!==serial||day!==date()'));
-assert.ok(index.includes('managerRestoreDate();await load()'));
+assert.ok(index.includes('managerRestoreDate();')&&index.indexOf('window.SagsWorkspaceV300?.mount()!==true')<index.indexOf('E(\'app\').classList.remove(\'hidden\')'));
 assert.ok(js.includes('stateDay!==date()'));
+
+assert.ok(index.includes('id="managerCompat" hidden inert aria-hidden="true"'));assert.ok(!index.includes('id="v220Hub"')&&!index.includes('src="./v220-friendly-ui.js'));assert.ok(index.lastIndexOf('function startManager()')>index.lastIndexOf('src="./v300-workspace.js'));assert.ok(!index.includes("document.querySelectorAll('[id^=\"tab-\"]').forEach"));assert.ok(js.includes("$('managerCompat')?.querySelector"));

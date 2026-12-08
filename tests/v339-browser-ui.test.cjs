@@ -108,13 +108,16 @@ const dir=path.join(root,'tests','ui-artifacts');fs.mkdirSync(dir,{recursive:tru
        unit='ADMIN';
        document.getElementById('authpanel').classList.add('hidden');
        document.getElementById('app').classList.remove('hidden');
+       const legacyBefore=[...document.querySelectorAll('#managerCompat > *')].filter(x=>x.getClientRects().length).length;
        const ok=window.SagsWorkspaceV300?.mount();
+       switchTab('radar');
+       const legacyAfter=[...document.querySelectorAll('#managerCompat > *')].filter(x=>x.getClientRects().length).length;
        const outer=document.querySelector('main.layout');
        const shell=document.querySelector('#v300Root .v300-shell');
        const hero=document.querySelector('#v300Root .sags-premium-hero');
        const bounds=x=>{const r=x?.getBoundingClientRect();return r?{left:r.left,right:r.right,width:r.width,height:r.height}:null};
        return {
-         mounted:ok,bodyReady:document.body.classList.contains('v300-ready'),
+         mounted:ok,legacyBefore,legacyAfter,oldShell:!!document.getElementById('v220Nav')||!!document.getElementById('v220Hub'),bodyReady:document.body.classList.contains('v300-ready'),
          outer:bounds(outer),shell:bounds(shell),
          winWidth:window.innerWidth,docWidth:document.documentElement.scrollWidth,
          heroImage:hero?getComputedStyle(hero).backgroundImage:'',
@@ -122,6 +125,7 @@ const dir=path.join(root,'tests','ui-artifacts');fs.mkdirSync(dir,{recursive:tru
          headlineRepeat:hero?.querySelector('h2 span')?getComputedStyle(hero.querySelector('h2 span')).display:'none'
        };
      });
+     if(simulated.legacyBefore||simulated.legacyAfter||simulated.oldShell)problems.push('Legacy UI leaked into authenticated view');
      if(!simulated.mounted||!simulated.bodyReady)problems.push('Production workspace mount did not enter authenticated layout');
      if(!simulated.shell||Math.abs(simulated.shell.width-width)>3)
        problems.push('Actual authenticated workspace not full width: '+JSON.stringify(simulated.shell));

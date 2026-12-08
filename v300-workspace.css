@@ -1195,3 +1195,6 @@ body:not(.v300-ready) .loginbox{max-width:440px;margin:10vh auto 0;border-radius
 #v349ShuttleGreeting .v352-music-actions{display:flex;gap:8px;flex-wrap:wrap}#v352Credit{font-size:11px;color:#ead8b5!important;text-decoration:underline}#v352Track{margin-top:4px;font-size:13px;color:#fff}#v349ShuttleGreeting #v352NextTrack{background:#234d43;color:#fff!important;border:1px solid #c6a772}
 
 .v354-history{margin:10px 0 14px}.v354-history details{border:1px solid #d6e1e6;border-radius:10px;padding:12px;background:#fff}.v354-history summary{font-weight:750;color:#17445d;cursor:pointer}.v354-history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:8px;margin-top:10px}.v354-history-list button{min-height:44px;font-size:13px;white-space:normal}
+
+/* V3.60: the single visible workspace is v300Root; compatibility nodes cannot flash even before authentication/data completes. */
+#managerCompat,#v300LegacyDock{display:none!important}#app:not(.hidden)>:not(#v300Root){display:none!important}

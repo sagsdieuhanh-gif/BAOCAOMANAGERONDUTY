@@ -19,7 +19,8 @@ for(const name of ['home','sources','pvhk','pvsd','staff','gse','warehouse','qa_
 }
 assert.ok(js.includes('v220Advanced'),'Specialist tasks must be in advanced drawer');
 assert.ok(js.includes('access()?.canOpen(role(),tab)')&&fs.readFileSync('v225-role-access.js','utf8').includes("tab==='admin'"),'ADMIN permission must be enforced by role map and navigation');
-assert.ok(html.includes('v220Hub')&&html.includes('v220-friendly-ui.js'),'Root app must load friendly shell');
+assert.ok(!html.includes('id="v220Hub"')&&!html.includes('src="./v220-friendly-ui.js'),'Old shell must not be mounted in production');
+assert.ok(html.includes('id="managerCompat" hidden inert'),'Legacy dependencies stay outside visible workspace');
 assert.ok(html.includes('v220-friendly-ui.css'),'Root app must load friendly styles');
 assert.ok(css.includes('@media(max-width:720px)'),'Phone layouts required');
 assert.ok(html.includes('CÔNG TY CỔ PHẦN PHỤC VỤ MẶT ĐẤT SÀI GÒN CAM RANH'),'Full company title in header');
@@ -38,4 +39,4 @@ assert.ok(grid.includes("shuttle-'+item.seats+'.webp")&&grid.includes('plan.unit
 assert.ok(shuttle.includes('GỢI Ý XE')&&shuttle.includes('model().suggestVehicles(total)'),'Shuttle export must render a real-count bus suggestion');
 for(const p of ['report-export-v29.js','office-export-v29.js'])assert.ok(fs.existsSync(p),'Keep full Word/PDF export mechanism '+p);
 assert.ok(html.includes('v21ShuttleExportStatus')&&html.includes('v19ReportPreview'),'Keep original export buttons');
-console.log('PASS V2.20: four unique workflow groups, admin role, mobile UI, full report/shuttle exports, existing bus asset compatibility and SAGS branding');
+console.log('PASS V3.60: retired legacy shell, retained operational exports and branding');
