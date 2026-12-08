@@ -95,3 +95,6 @@
 /* V3.43 — direct extra-shuttle removal; fixed slots never have this button. */
 .v24-time .v343-remove-shuttle{display:block;margin:5px auto 0;padding:5px 7px;min-height:28px;max-width:100%;font-size:12px!important;font-weight:750;line-height:1.15;color:#a61d2d!important;background:#fff2f2!important;border:1px solid #d79a9f!important;border-radius:6px;white-space:normal;cursor:pointer}
 .v24-time .v343-remove-shuttle:focus-visible{outline:2px solid #a61d2d;outline-offset:2px}
+
+/* V3.59: always show the reason for an additional departure. */
+.v24-table .v359-reason{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.35;font-size:12px;font-weight:600;color:#84521d;max-width:230px;margin:5px auto}.v24-table .v359-reason-missing{color:#b42318;font-weight:800}.v28-custom-reason{line-height:1.4}

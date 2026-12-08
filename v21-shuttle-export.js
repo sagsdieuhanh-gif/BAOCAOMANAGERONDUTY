@@ -8,6 +8,23 @@
  const UNITS=['DH','PVHK','KTS','QA_IT'];
  const UNIT_LABELS=['ĐH','PVHK','PVSĐ','QA & IT'];
  const missingUnits=row=>UNIT_LABELS.filter((_,i)=>!row.units[i]);
+ const isExtra=v=>!!(v.is_custom||Number(v.line_no||0)>0);
+ function reasonLines(v){
+   if(!isExtra(v))return [];
+   const s='LÝ DO: '+(String(v.reason||'').trim()||'CHƯA GHI LÝ DO – CẦN BỔ SUNG');
+   const lines=[];let current='';
+   // Conservative character count for a 550px column at 16px.
+   // Split even a single very long word, without dropping any characters.
+   for(const word of s.replace(/\s+/g,' ').split(' ')){
+     if(current&&current.length+word.length+1>48){lines.push(current);current='';}
+     let rest=word;while(rest.length>48){lines.push(rest.slice(0,48));rest=rest.slice(48);}
+     if(rest)current+=(current?' ':'')+rest;
+   }
+   if(current)lines.push(current);return lines;
+ }
+ function reasonExtra(v){const n=reasonLines(v).length;return n?20+n*21:0;}
+ function stackHeight(rows,step){return rows.reduce((a,v)=>a+step+reasonExtra(v),0);}
+ function drawStack(rows,x,top,step,card){let y=top;for(const v of rows){card(v,x,y);y+=step+reasonExtra(v);}}
  function normalize(data,children=[],date=''){
    data=model().qaItDefaults(date,data,children);
    const getkey=x=>x.direction+'|'+x.departure_min+'|'+Number(x.line_no||0);
@@ -76,7 +93,7 @@
    const W=1300,M=40,G=24,CW=(W-M*2-G)/2,top=318,rowH=155,step=165;
    const rows=input.rows||[],go=rows.filter(x=>x.direction==='NHA_CXR'),back=rows.filter(x=>x.direction==='CXR_NHA');
    const max=Math.max(go.length,back.length);if(max>65)throw Error('Quá nhiều mốc xe cho một ảnh.');
-   const bottom=top+max*step,H=bottom+89,canvas=document.createElement('canvas');
+   const bottom=top+Math.max(stackHeight(go,step),stackHeight(back,step)),H=bottom+89,canvas=document.createElement('canvas');
    canvas.width=W;canvas.height=H;const c=canvas.getContext('2d');
    if(!c)throw Error('Thiết bị không hỗ trợ xuất ảnh.');
    const P={paper:'#F5F3EE',white:'#FFFFFF',green:'#103E35',dark:'#10352F',ink:'#182D2A',muted:'#52665F',gold:'#C3A16B',lightGold:'#E9D8B5',line:'#D6DFD9',pale:'#E8F1EB',warm:'#FBF2E3',orange:'#965C24',red:'#A33B40'};
@@ -155,7 +172,7 @@
    heading(M+CW+G,'CAM RANH → NHA TRANG','VỀ',back.length);
    function card(v,x,y){
      const total=Number(v.total)||0,any=v.confirmed>0,complete=v.confirmed===UNITS.length,extra=!!(v.is_custom||Number(v.line_no||0)>0);
-     box(x,y,CW,rowH,10,extra?P.warm:P.white,P.line);
+     box(x,y,CW,rowH+reasonExtra(v),10,extra?P.warm:P.white,P.line);
      box(x+12,y+12,5,43,2,extra?P.gold:P.green);
      text(model().clock(v.departure_min),x+28,y+35,37,P.ink,true);
      if(extra)text('BỔ SUNG',x+164,y+35,13,P.orange,true);
@@ -173,9 +190,10 @@
      text(status,x+24,y+140,12,complete?P.green:any?P.orange:P.red,true);
      const plan=any?model().suggestVehicles(total):null;
      if(plan)text('GỢI Ý XE: '+plan.label,x+CW-24,y+140,12,P.green,true,'right',CW-238);
+     if(extra){line(x+24,y+155,x+CW-24,y+155);reasonLines(v).forEach((s,i)=>text(s,x+24,y+173+i*21,16,v.reason?.trim()?P.orange:P.red,true,'left',CW-48));}
    }
-   go.forEach((v,i)=>card(v,M,top+i*step));
-   back.forEach((v,i)=>card(v,M+CW+G,top+i*step));
+   drawStack(go,M,top,step,card);
+   drawStack(back,M+CW+G,top,step,card);
    line(M,bottom+5,W-M,bottom+5,P.gold,1.5);
    const complete=rows.filter(x=>x.confirmed===UNITS.length).length;
    text(rows.length+' MỐC XE  /  '+complete+' ĐỦ SỐ LIỆU  /  '+(rows.length-complete)+' CHỜ XÁC NHẬN',M,bottom+28,15,P.green,true);
@@ -198,7 +216,7 @@
    // footer, 3-line legend, seat-surplus details or paragraph-long annotations.
    const W=1300,outer=28,gap=20,col=(W-outer*2-gap)/2;
    const top=194,cardH=155,step=165; // V3.38: reserve a distinct bottom status/suggestion row
-   const bottom=top+max*step,H=bottom+61;
+   const bottom=top+Math.max(stackHeight(go,step),stackHeight(back,step)),H=bottom+61;
    const canvas=document.createElement('canvas');
    canvas.width=W;canvas.height=H;
    const c=canvas.getContext('2d');
@@ -269,9 +287,9 @@
    function card(v,x,y){
      const total=Number(v.total)||0,any=v.confirmed>0,complete=v.confirmed===UNITS.length;
      const extra=!!(v.is_custom||Number(v.line_no||0)>0);
-     shape(x,y,col,cardH,8,festive?(extra?'#314259':'#263650'):(extra?C.pale:C.white),
+     shape(x,y,col,cardH+reasonExtra(v),8,festive?(extra?'#314259':'#263650'):(extra?C.pale:C.white),
        festive?'#d2ae75':extra?'#D8B17D':C.line);
-     shape(x,y,5,cardH,2,festive?(extra?'#E6B76F':complete?'#8CD9B5':'#c3944e'):
+     shape(x,y,5,cardH+reasonExtra(v),2,festive?(extra?'#E6B76F':complete?'#8CD9B5':'#c3944e'):
        extra?C.orange:complete?C.green:C.blue);
      // Biggest visual anchors: bus time and confirmed/partial headcount.
      t(model().clock(v.departure_min),x+18,y+31,31,festive?'#fff7e8':C.navy,true);
@@ -300,9 +318,10 @@
          t(label,x+col-16,y+141,12,festive?'#f5d49d':C.blue,true,'right',col-210);
        }
      }
+     if(extra){rule(x+16,y+155,x+col-16);reasonLines(v).forEach((s,i)=>t(s,x+16,y+173+i*21,16,v.reason?.trim()?C.orange:C.red,true,'left',col-32));}
    }
-   go.forEach((v,i)=>card(v,outer,top+i*step));
-   back.forEach((v,i)=>card(v,outer+col+gap,top+i*step));
+   drawStack(go,outer,top,step,card);
+   drawStack(back,outer+col+gap,top,step,card);
    const confirmed=rows.filter(x=>x.confirmed===UNITS.length).length;
    if(festive){
      shape(outer,bottom+7,W-outer*2,41,7,'#142F49','#CFB47F');
@@ -462,5 +481,5 @@
      b.dataset.v21Bound='1';b.onclick=()=>exportFile(b.dataset.v21Export);
    });
  }
- root.SagsShuttleExport={exportFile,bind,renderPreview,previewSeasonalSample,_test:{normalize,draw,drawHoliday,loadPremiumArt}};
+ root.SagsShuttleExport={exportFile,bind,renderPreview,previewSeasonalSample,_test:{normalize,draw,drawHoliday,loadPremiumArt,reasonLines,reasonExtra}};
 })(typeof window!=='undefined'?window:globalThis);

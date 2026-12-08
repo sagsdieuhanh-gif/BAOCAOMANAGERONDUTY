@@ -394,3 +394,7 @@ Bấm XUẤT ẢNH & GỬI ZALO. Nếu đã cấu hình bot, xác nhận nhóm/n
 
 ## V3.58 – TẢI ẢNH
 Bấm TẢI ẢNH để tải GIF Giáng sinh theo ngày khai thác, sau đó gửi file thủ công qua Zalo Web hoặc Zalo PC. Không bật bảng chia sẻ và không tự gửi qua bot. XUẤT PDF giữ nguyên. Hướng dẫn gửi Zalo tự động các bản trước không còn áp dụng cho giao diện hiện tại.
+
+
+## V3.59 – Lý do xe bổ sung
+Khi thêm giờ xe, ghi rõ nhu cầu thực tế, đơn vị/chuyến bay liên quan nếu có, tối đa 220 ký tự. Không để trống. Lý do hiện tại dòng xe và trên GIF/PDF; sửa trong Quản lý giờ bổ sung rồi lưu. Máy chủ lưu vết tạo/sửa/xóa lý do, không ghi đè lịch sử. Dữ liệu cũ thiếu lý do phải bổ sung theo thực tế, không tự điền.

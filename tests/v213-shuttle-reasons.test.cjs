@@ -39,12 +39,15 @@ const assert=require('node:assert/strict');
   'Extra bus marker is visible without large reason paragraphs');
  assert.ok(outputs.some(x=>x.text.startsWith('GỢI Ý XE: ')),
   'Capacity suggestion is concise on the card');
- assert.ok(!outputs.some(x=>x.text.startsWith('LÝ DO THÊM XE: ')),
-  'Detailed extra-bus reason is stored in source data, not repeated on simplified image');
+ assert.ok(outputs.some(x=>x.text==='LÝ DO: Xe hỗ trợ họp chuyên môn'),'Reason must appear on the exported card');
+ assert.ok(grid.makeGrid('CXR_NHA',grid.assemble(values,extras),'DH').includes('Lý do: Xe hỗ trợ họp chuyên môn'));
+ const long='a'.repeat(220);assert.equal(exp.reasonLines({is_custom:true,reason:long}).join('').replace(/\s/g,''),'LÝDO:'+long);
+ assert.ok(exp.reasonLines({is_custom:true}).join(' ').includes('CHƯA GHI LÝ DO'));
  const gcode=require('node:fs').readFileSync('v24-shuttle-grid.js','utf8');
  assert.ok(gcode.includes('data-v28-custom-reason'));
  assert.ok(gcode.includes('data-v24-save-all'));
  assert.ok(gcode.includes('ops_set_shuttle_reason'));
+ assert.ok(gcode.includes('p_minute:minute,p_reason:reason'),'Creation and reason must be atomic');
  assert.ok(gcode.includes('v28-extra-slot'));
  const index=require('node:fs').readFileSync('index.html','utf8');
  assert.ok(/v24-shuttle-grid\.js\?v=3\.(?:1[1-9]|[2-9]\d|\d{3,})\b/.test(index));

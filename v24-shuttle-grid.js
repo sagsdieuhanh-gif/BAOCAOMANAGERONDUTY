@@ -143,7 +143,7 @@
      return '<tr class="v24-time-row'+(child?' v24-child':'')+(custom?' v28-extra-slot':'')+'" data-v24-key="'+key+'">'+
        '<td class="v24-time"><b>'+clock(x.departure_min)+'</b>'+
        (model().isNextDay(x.departure_min)?'<small class="v308-next-day">NGÀY HÔM SAU</small>':'')+
-       (custom?'<span class="v307-added-badge">'+(child?'XE '+(x.line_no+1):'GIỜ THÊM')+'</span>':'')+
+       (custom?'<span class="v307-added-badge">'+(child?'XE '+(x.line_no+1):'GIỜ THÊM')+'</span><small class="v359-reason'+(!x.reason?.trim()?' v359-reason-missing':'')+'">Lý do: '+escape(x.reason?.trim()||'CHƯA GHI LÝ DO')+'</small>':'')+
        (custom&&['ADMIN','DH'].includes(who)?'<button type="button" class="v343-remove-shuttle" data-v27-delete="'+key+'" title="Xóa xe bổ sung khỏi bảng và ảnh xuất">XÓA XE</button>':'')+'</td>'+
        cells+
        '<td class="v24-total"><b>'+(x.confirmed===V.length?'':'~')+x.total+'</b>'+
@@ -174,7 +174,7 @@
        directionRows.filter(x=>!x.defaultTime||x.line_no>0).length+')</summary>'+editExtras+'</details>':'')+
      (active?'<details class="v24-custom"><summary>+ THÊM GIỜ XE</summary>'+
        '<div><label>Giờ chạy <input type="time" data-v24-time="'+direction+'" value="12:00"></label>'+
-       '<label><input type="checkbox" data-v24-next="'+direction+'"> Ngày hôm sau (+1)</label>'+ '<label class="v28-custom-reason">Lý do thêm xe <input maxlength="220" data-v28-custom-reason="'+direction+'" placeholder="Ví dụ: Xe hỗ trợ họp chuyên môn" required></label>'+
+       '<label><input type="checkbox" data-v24-next="'+direction+'"> Ngày hôm sau (+1)</label>'+ '<label class="v28-custom-reason">Lý do thêm xe (bắt buộc, ghi rõ nhu cầu/đơn vị hoặc chuyến bay liên quan nếu có) <input maxlength="220" data-v28-custom-reason="'+direction+'" placeholder="VD: PVHK họp chuyên môn, cần xe về lúc 17:00" required></label>'+
        '<button type="button" data-v24-custom="'+direction+'">THÊM MỐC GIỜ</button></div></details>':'')+
      '</section>';
  }
@@ -376,7 +376,7 @@
          throw Error(error.message);
        }
        await refresh();
-       message(e.currentTarget.querySelector('.v24-wrap')||wrap,'Đã xóa '+label+' khỏi bảng và ảnh xuất PNG/PDF.');
+       message(e.currentTarget.querySelector('.v24-wrap')||wrap,'Đã xóa '+label+' khỏi bảng và ảnh xuất GIF/PDF.');
      }else if(b.dataset.v24Custom){
        if(pendingDraft(wrap,own))throw Error('Bạn còn số liệu chưa lưu. Hãy bấm LƯU TẤT CẢ THAY ĐỔI trước khi thêm giờ xe.');
        const direction=b.dataset.v24Custom;
@@ -389,10 +389,11 @@
        if(reason.length>220)throw Error('Lý do tối đa 220 ký tự.');
        const already=assemble(effectiveRows(),lines).some(x=>x.direction===direction&&x.departure_min===minute&&x.line_no===0);
        if(already)throw Error('Giờ xe này đã có trong bảng; vui lòng nhập tại dòng tương ứng.');
-       const {error}=await sb.rpc('ops_add_shuttle_slot',{p_date:$('day').value,p_direction:direction,p_minute:minute});
+       const date=$('day').value;
+       if(date!==activeDate||loadedDate!==date)throw Error('Chưa đồng bộ đúng ngày xe.');
+       const {data:created,error}=await sb.rpc('ops_add_shuttle_slot',{p_date:date,p_direction:direction,p_minute:minute,p_reason:reason});
        if(error)throw Error(error.message);
-       const reasonResult=await sb.rpc('ops_set_shuttle_reason',{p_date:$('day').value,p_direction:direction,p_minute:minute,p_line:0,p_reason:reason});
-       if(reasonResult.error)throw Error('Đã tạo mốc xe nhưng chưa lưu được lý do: '+reasonResult.error.message);
+       if(created!==true){await refresh();throw Error('Giờ xe đã tồn tại. Kiểm tra lý do đã lưu, không ghi đè.');}
        await refresh();
        // Lead staff straight to the inserted row; do not leave the impression
        // that new times were appended at the end or require a manual reload.

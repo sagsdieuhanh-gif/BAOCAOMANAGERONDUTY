@@ -1,3 +1,7 @@
+## V3.59 – Lý do xe bổ sung bắt buộc và truy vết
+
+Mỗi giờ xe bổ sung phải có lý do thực tế, lưu cùng mốc giờ trong một RPC. Hiển thị lý do trực tiếp trên bảng và từng thẻ GIF/PDF, tự tăng chiều cao để không cắt chữ. Cảnh báo đỏ nếu dữ liệu cũ thiếu lý do. Audit CREATE/UPDATE/DELETE lưu lý do trước/sau, tài khoản, đơn vị, thời điểm, chỉ ĐH/ADMIN được đọc; không tự tạo lý do. Giữ quy trình xác nhận xóa và chức năng khác.
+
 ## V3.58 – TẢI ẢNH GIF, gửi Zalo thủ công
 
 Khôi phục luồng tải file đơn giản: nút TẢI ẢNH xuất nguyên GIF Giáng sinh, đúng ngày khai thác; bỏ nút và luồng gửi/chia sẻ Zalo trên giao diện, không mở bảng Share hay tab Zalo. Giữ nguyên thiết kế, tốc độ hiệu ứng V3.56, PDF và quyền xuất ĐH/ADMIN. Hạ tầng bot được giữ nguyên nhưng không được gọi từ luồng xuất ảnh.
