@@ -1,3 +1,7 @@
+## V3.61 – Chữ lớn, rõ và tương phản trên toàn bộ MANAGER
+
+Tăng chữ đăng nhập 18px, menu 16px, nhãn/bảng 15px, ô nhập 17px, nút 16px; quân số và giờ xe 24px, tổng 32px. Ô nhập nền trắng/chữ xanh đậm, kể cả Chrome autofill, hỗ trợ chế độ lễ hội và thường. CSS tải cuối, chỉ áp dụng màn hình; không đổi template Word/PDF/GIF. Giữ nguyên V3.60 không hiện giao diện cũ.
+
 ## V3.60 – Một giao diện MANAGER duy nhất
 
 Gỡ module điều hướng V2.20 khỏi trang chạy thật, không tạo hub cũ. Các DOM phụ trợ còn cần cho engine nhập lịch/xuất báo cáo nằm trong vùng inert riêng, không thể hiển thị hoặc nhận thao tác; chỉ chuyển đúng công cụ còn dùng sang workspace. Khởi động xác thực sau khi tải đủ module; dựng workspace trước khi mở app, không fallback sang giao diện cũ nếu thiếu module hoặc mạng lỗi. Giữ sidebar, các phòng, phân tích, báo cáo, xe giao ca, dữ liệu và quyền hiện hành.

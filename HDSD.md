@@ -402,3 +402,7 @@ Khi thêm giờ xe, ghi rõ nhu cầu thực tế, đơn vị/chuyến bay liên
 
 ## V3.60 – Giao diện duy nhất
 Sau đăng nhập chỉ sử dụng menu MANAGER mới. Các màn hình cũ không được mở lại khi đồng bộ, đổi ngày hay lỗi mạng. Khi chưa tải được dữ liệu, bấm Đồng bộ. Không thay đổi các biểu mẫu, dữ liệu hoặc chức năng xuất ảnh.
+
+
+## V3.61 – Giao diện chữ lớn
+Ô nhập đăng nhập và nghiệp vụ nền sáng chữ xanh đậm, kể cả tự điền mật khẩu. Menu, nhãn và nút tăng cỡ chữ; bảng rộng cuộn ngang trong khung. Không đổi nội dung hay bố cục file báo cáo xuất.
