@@ -390,3 +390,7 @@ Bản xuất GIF và gửi Zalo sử dụng mẫu cây thông có quà, viền v
 
 ## V3.57 – Xuất ảnh và gửi Zalo
 Bấm XUẤT ẢNH & GỬI ZALO. Nếu đã cấu hình bot, xác nhận nhóm/ngày để gửi thẳng. Nếu chưa, trên thiết bị hỗ trợ chọn Zalo trong bảng chia sẻ file; nếu cần bấm CHIA SẺ FILE GIF một lần nữa. Trên PC không hỗ trợ chia sẻ file, GIF được tải xuống và thử mở Zalo Web; chọn nhóm rồi đính kèm file vừa tải qua Zalo Web/PC. Nếu popup bị chặn, dùng nút MỞ ZALO WEB. Chỉ tải GIF khi không muốn gửi. Không tự gửi bằng tài khoản Zalo cá nhân.
+
+
+## V3.58 – TẢI ẢNH
+Bấm TẢI ẢNH để tải GIF Giáng sinh theo ngày khai thác, sau đó gửi file thủ công qua Zalo Web hoặc Zalo PC. Không bật bảng chia sẻ và không tự gửi qua bot. XUẤT PDF giữ nguyên. Hướng dẫn gửi Zalo tự động các bản trước không còn áp dụng cho giao diện hiện tại.

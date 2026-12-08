@@ -1,3 +1,7 @@
+## V3.58 – TẢI ẢNH GIF, gửi Zalo thủ công
+
+Khôi phục luồng tải file đơn giản: nút TẢI ẢNH xuất nguyên GIF Giáng sinh, đúng ngày khai thác; bỏ nút và luồng gửi/chia sẻ Zalo trên giao diện, không mở bảng Share hay tab Zalo. Giữ nguyên thiết kế, tốc độ hiệu ứng V3.56, PDF và quyền xuất ĐH/ADMIN. Hạ tầng bot được giữ nguyên nhưng không được gọi từ luồng xuất ảnh.
+
 ## V3.57 – Xuất ảnh và mở Zalo trong cùng thao tác
 
 Nút chính XUẤT ẢNH & GỬI ZALO ưu tiên gửi qua bot đã cấu hình, vẫn xác nhận đúng nhóm/ngày; nếu bot chưa sẵn sàng, dùng Web Share API gửi nguyên file GIF tới ứng dụng người dùng chọn. Nếu trình duyệt yêu cầu thao tác chạm mới, hiện CHIA SẺ FILE GIF. PC không hỗ trợ chia sẻ tệp: tải GIF và thử mở Zalo Web, có liên kết mở lại và nút tải. Không tự thao tác tài khoản Zalo cá nhân, không báo đã gửi nếu chỉ mở bảng chia sẻ. Không fallback sau khi bot đã bắt đầu gửi để tránh trùng. CHỈ TẢI GIF và PDF vẫn giữ.
