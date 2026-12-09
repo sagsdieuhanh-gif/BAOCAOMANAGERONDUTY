@@ -36,6 +36,7 @@ jobs:
           test -s vendor/supabase.js
           cp vendor/supabase.js supabase-auth-fallback.js
           node tests/v339-browser-ui.test.cjs
+          node tests/quick-shift-report-browser.test.cjs
       - name: Save browser QA screenshots
         if: always()
         uses: actions/upload-artifact@v4
