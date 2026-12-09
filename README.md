@@ -1,3 +1,7 @@
+## V3.67 – Nội dung gửi kèm ảnh kế hoạch sản lượng
+
+Tự tạo câu gửi Ban TGĐ và thủ trưởng các đơn vị theo đúng mẫu, ngày mai là ngày lịch bay đang chọn, hôm nay là ngày trước đó, xử lý giao tháng/năm. Hiển thị riêng cạnh nút xuất PNG, có nút sao chép để gửi Zalo. Không ghép câu vào ảnh, không gửi tự động.
+
 ## V3.66 – Cộng quân số theo nhóm trong báo cáo TGĐ
 
 Bảng ca sáng/ca tối giữ nguyên chi tiết và thêm tổng theo nhóm cho PVHK, PVSĐ. Số thiếu ghi rõ số ô chưa xác nhận, không coi trống là 0; PVSĐ cộng lượt phân bổ nhóm gồm TC/SKO, không khẳng định là số người duy nhất, không cộng trùng tổng/nhóm SKYONE cũ. ĐH giữ tổng xác nhận riêng, Kho hàng giữ nguồn quân số. Word/PDF và bản lịch sử dùng cùng cấu trúc. Giữ nguyên câu mẫu và ghi chú mức load dự kiến V3.65.

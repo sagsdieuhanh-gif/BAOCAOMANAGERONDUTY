@@ -426,3 +426,7 @@ Giữ nguyên câu “Booking các chuyến bay QN đi trung bình … khách/ch
 
 ## V3.66 – Tổng quân số theo ca
 Trong báo cáo TGĐ, PVHK và PVSĐ có dòng cộng theo nhóm ở mỗi ca. PVSĐ gồm các vị trí TC/SKO, không phải tổng nhân sự duy nhất nếu có người kiêm nhiệm. Ô thiếu xác nhận được ghi rõ; tổng tạm tính chỉ cộng các số đã xác nhận. ĐH và Kho hàng giữ số tổng đã xác nhận từ phòng.
+
+
+## V3.67 – Nội dung gửi kèm ảnh
+Mở Báo cáo TGĐ, chọn ngày lịch bay rồi xuất ảnh sản lượng. Bấm SAO CHÉP NỘI DUNG GỬI để sao chép câu theo mẫu, tự cập nhật ngày trên lịch bay và ngày liền trước, gửi cùng PNG qua Zalo. Không tự gửi.

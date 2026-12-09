@@ -81,7 +81,7 @@
        (canOpen('admin')?button(main.admin):'')+
        (canOpen('norms')?'<details class="v300-nav-folder v300-nav-tools"><summary>⚙ &nbsp; CÔNG CỤ PHỤ</summary><div>'+button(main.norms)+'</div></details>':'');
       })()+
-      '</nav><div class="v300-side-bottom"><span>Quy trình: dữ liệu → nguy cơ → phương án</span><b id="v300Version">V3.66</b></div></aside>'+
+      '</nav><div class="v300-side-bottom"><span>Quy trình: dữ liệu → nguy cơ → phương án</span><b id="v300Version">V3.67</b></div></aside>'+
       '<div class="v300-main"><div class="v300-top"><div><span class="v300-kicker">DỰ BÁO ĐIỀU HÀNH · D+1</span>'+
       '<h1 id="v300Heading">Tổng quan ngày khai thác</h1><p id="v300Subheading">Thông tin cần chuẩn bị trước ngày khai thác.</p></div>'+
       '<div class="v300-tools"><div id="v300DaySlot"></div><button type="button" data-v300-command="refresh" class="v300-outline">↻ Đồng bộ</button></div></div>'+
@@ -799,7 +799,7 @@
     (['DH','ADMIN'].includes(role())?'<button data-v300-command="word">XUẤT WORD</button><button data-v300-command="pdf">XUẤT PDF</button>'+
     '<label class="v315-pdf-toggle"><input id="v315WorkspaceHidePending" type="checkbox" checked> Ẩn thông tin chưa xác nhận khi xuất PDF</label>':'')+
     (['DH','ADMIN'].includes(role())?'<button data-v300-command="archive-report">LƯU LỊCH SỬ</button><button class="v300-primary" data-v300-command="production-image">XUẤT ẢNH KẾ HOẠCH SẢN LƯỢNG</button>':'')+
-    '</div><div id="v354History" class="v354-history"></div><div class="v300-report-preview" id="v300ReportPreview"><p class="v300-hint">Chọn tạo bản xem trước để tổng hợp số liệu hiện có.</p></div>');
+    '</div>'+(['DH','ADMIN'].includes(role())?'<div class="v300-card" style="margin:12px 0;padding:14px;border:1px solid #b9cee0;border-radius:10px;background:#f1f7ff;color:#17324d"><strong>NỘI DUNG GỬI KÈM ẢNH SẢN LƯỢNG</strong><textarea id="v367ProductionMessage" readonly rows="3" style="display:block;width:100%;box-sizing:border-box;margin:8px 0;resize:vertical">'+H(root.SagsProductionV362.message(date()))+'</textarea><button data-v300-command="copy-production-message">SAO CHÉP NỘI DUNG GỬI</button></div>':'')+'<div id="v354History" class="v354-history"></div><div class="v300-report-preview" id="v300ReportPreview"><p class="v300-hint">Chọn tạo bản xem trước để tổng hợp số liệu hiện có.</p></div>');
    await previewReport();await loadReportHistory();
  }
  async function loadReportHistory(){
@@ -823,12 +823,23 @@
      if(['DH','ADMIN'].includes(role())){try{await root.SagsReportV19.archiveLatest();await loadReportHistory();}catch(e){status('Bản xem trước đã tạo, nhưng chưa lưu được lịch sử: '+e.message,true);}}
    }catch(e){dest.innerHTML='<div class="v300-error">CHƯA TẠO ĐƯỢC: '+H(e.message)+'</div>';status('Báo cáo chưa sẵn sàng: '+e.message,true)}
  }
+ async function copyProductionMessage(){
+   if(!['DH','ADMIN'].includes(role()))return;
+   const field=$('v367ProductionMessage');if(!field)return;
+   field.value=root.SagsProductionV362.message(date());
+   try{
+     if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(field.value);
+     else throw Error('Clipboard unavailable');
+     status('Đã sao chép nội dung gửi kèm ảnh.');
+   }catch(e){field.focus();field.select();status('Nội dung đã được chọn. Bấm Ctrl+C hoặc Sao chép để gửi.');}
+ }
  async function exportProductionImage(button){
    if(!['DH','ADMIN'].includes(role())||button.disabled)return;
    const day=date();button.disabled=true;
    try{status('Đang tổng hợp lịch bay và dữ liệu so sánh…');
      const result=await root.SagsProductionV362.exportImage(db(),day,()=>day===date()&&['DH','ADMIN'].includes(role()));
-     status('Đã xuất '+result.filename+(result.missing.length?' · Thiếu lịch sử '+result.missing.join(', '):'')+(result.unknown?' · Một số nhóm chưa đủ căn cứ phân loại.':''));
+     const field=$('v367ProductionMessage');if(field)field.value=result.message;
+     status('Đã xuất '+result.filename+' · Sao chép nội dung gửi kèm ảnh bằng nút bên dưới'+(result.missing.length?' · Thiếu lịch sử '+result.missing.join(', '):'')+(result.unknown?' · Một số nhóm chưa đủ căn cứ phân loại.':''));
    }catch(e){status('Chưa xuất được ảnh sản lượng: '+e.message,true);}finally{button.disabled=false;}
  }
  async function exportReport(ext){
@@ -1028,6 +1039,7 @@
    if(cmd==='archive-report')saveReportHistory();
    if(cmd==='open-archive')openReportArchive(command.dataset.id);
    if(cmd==='production-image')exportProductionImage(command);
+   if(cmd==='copy-production-message')copyProductionMessage();
    if(cmd==='preview')previewReport();
    if(cmd==='word')exportReport('docx');
    if(cmd==='pdf')exportReport('pdf');
