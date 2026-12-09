@@ -414,3 +414,7 @@ Nhập Excel lịch bay ngày mai theo quy trình hiện tại. Mở Báo cáo T
 
 ## V3.63 – Khôi phục đăng nhập
 Khi thư viện đăng nhập không tải được, hệ thống tự thử nguồn dự phòng; nếu mạng vẫn lỗi, bấm ĐĂNG NHẬP để thử lại. Không cần reset mật khẩu. Dữ liệu và chức năng ảnh sản lượng giữ nguyên.
+
+
+## V3.64 – Booking trên ảnh sản lượng
+Booking quốc nội đi sử dụng tỷ lệ giả định lập kế hoạch 75–85%, đổi mỗi ngày, ổn định khi xuất lại cùng ngày. Đây không phải tỷ lệ booking đã xác nhận; số khách thực tế trong lịch vẫn giữ nguyên và được nêu riêng khi đủ nguồn. Không dùng tỷ lệ giả định để ghi đè số khách hoặc xác nhận báo cáo chính thức.

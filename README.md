@@ -1,3 +1,7 @@
+## V3.64 – Booking giả định lập kế hoạch 75–85%
+
+Ảnh sản lượng riêng có mức giả định booking quốc nội đi 75–85%, thay đổi theo ngày bằng chu kỳ xáo trộn 11 mức, cùng ngày xuất lại giữ nguyên. Ghi rõ giả định kế hoạch/chưa xác nhận; không ghi vào dữ liệu nguồn hoặc báo cáo TGĐ Word/PDF, không thay thế số khách nguồn. Không tính giả định nếu không có chuyến quốc nội đi hoặc chưa xác định được số chuyến. Giữ bản sửa đăng nhập V3.63.
+
 ## V3.63 – Khôi phục thư viện đăng nhập tự động
 
 Giữ Supabase SDK 2.50.0; nếu thư viện chính lỗi, thử lại URL cục bộ mới, dùng bản sao cục bộ và cuối cùng CDN đúng phiên bản. Chỉ tạo một client, không thay đổi quyền, mật khẩu hay dữ liệu. Nút ĐĂNG NHẬP thử lại khi lỗi tải thư viện. Workflow kiểm tra hai bản SDK giống hệt và kiểm thử lỗi tải giả lập trên tablet. Giữ chức năng ảnh sản lượng V3.62.

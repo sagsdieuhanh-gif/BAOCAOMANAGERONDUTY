@@ -5,3 +5,5 @@ const a=api.summarize(p);assert.deepEqual(a.totals,[1,1,0,1]);assert.equal(a.tab
 const old=JSON.parse(JSON.stringify(p));delete old.flights[0].arrival_raw_no;assert.equal(api.summarize(old).table.VJ[0],null);
 assert.throws(()=>api.summarize({...p,departure_count:3}),/không khớp/);
 console.log('PASS production report per-leg route, charter, midnight, old unknown, exact dates and source reconciliation');
+
+const seq=Array.from({length:11},(_,i)=>api.planningBooking(api.dateshift('2026-12-10',i)));assert.equal(new Set(seq).size,11);assert.ok(seq.every(x=>x>=75&&x<=85));assert.equal(api.planningBooking('2026-12-10'),seq[0]);assert.notEqual(api.planningBooking('2026-12-21'),seq[10]);assert.ok(api.bookingText(a,'2026-12-10').includes('giả định kế hoạch')&&api.bookingText(a,'2026-12-10').includes('chưa xác nhận'));assert.ok(api.bookingText(a,'2026-12-10').includes('180 khách/chuyến'));assert.ok(!api.bookingText({...a,totals:[1,0,0,2]},'2026-12-10').includes('%'));assert.throws(()=>api.planningBooking('2026-02-31'));

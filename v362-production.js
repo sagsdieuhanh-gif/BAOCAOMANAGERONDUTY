@@ -40,6 +40,19 @@
   return null;
  }
  const wide=x=>/^(A330|B767|B777|B787|A33[0-9]|B76[0-9]|B77[0-9]|B78[0-9]|33[0-9]|76[0-9]|77[0-9]|78[0-9])/.test(x.type);
+ // Planning assumption only, never a reported booking or actual load factor.
+ // A shuffled 11-day cycle is stable per service date and never repeats on adjacent days.
+ const planningRates=[81,76,84,79,83,75,82,78,85,77,80];
+ function planningBooking(day){
+  const ms=Date.parse(day+'T00:00:00Z');if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==day)throw Error('Ngày khai thác không hợp lệ.');
+  const k=Math.floor(ms/86400000);return planningRates[((k%11)+11)%11];
+ }
+ function bookingText(stats,day){
+  if(stats.totals[1]===0)return '- Booking quốc nội đi: không có chuyến quốc nội đi.';
+  if(!Number.isInteger(stats.totals[1]))return '- Booking quốc nội đi: chưa xác định đủ chuyến quốc nội.';
+  const p=stats.paxAvg===null?'':'; nguồn: '+stats.paxAvg+' khách/chuyến';
+  return '- Booking QN đi: giả định kế hoạch '+planningBooking(day)+'% (chưa xác nhận)'+p+'.';
+ }
  function summarize(p){
   if(!p||!Array.isArray(p.flights)||!p.flights.length)return null;
   const a=legs(p,'a'),d=legs(p,'d'),cols=[a.filter(x=>x.region==='QN'),d.filter(x=>x.region==='QN'),a.filter(x=>x.region==='QT'),d.filter(x=>x.region==='QT')];
@@ -136,7 +149,7 @@
   text('Như vậy lịch bay ngày '+fmt(report.day).slice(0,5),3,y+182,15,true);
   const delta=diff(now.d,prev?.d);
   text(delta===null?'- Chưa có dữ liệu ngày trước để so sánh.':delta===0?'- Tổng số chuyến đi không đổi so với ngày trước.':'- Tổng số chuyến đi '+(delta>0?'tăng ':'giảm ')+Math.abs(delta)+' chuyến so với '+fmt(dateshift(report.day,-1)).slice(0,5)+'.',3,y+204,15,true);
-  text(now.paxAvg===null?'- Booking quốc nội đi: chưa đủ số khách để tính bình quân.':'- Booking quốc nội đi trung bình '+now.paxAvg+' khách/chuyến.',3,y+225,15,true);
+  text(bookingText(now,report.day),3,y+225,15,true,'left','#111',W-6);
   text('Các đơn vị sắp xếp nhân sự đảm bảo phục vụ bay.',3,y+246,15,true);
   const gaps=report.history.filter(x=>!x.stats).map(x=>fmt(x.date).slice(0,5));
   const notes=[now.unknown?'—: thiếu căn cứ phân loại chuyến theo nhóm hãng/charter.':'',gaps.length?'Thiếu lịch sử: '+gaps.join(', ')+'.':''].filter(Boolean).join(' ');
@@ -150,5 +163,5 @@
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='KẾ HOẠCH SẢN LƯỢNG CXR NGÀY '+fmt(day).replaceAll('/','.')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
   return {filename:a.download,missing:report.history.filter(x=>!x.stats).map(x=>x.date),unknown:report.current.unknown};
  }
- root.SagsProductionV362={load,summarize,draw,exportImage,dateshift};
+ root.SagsProductionV362={load,summarize,draw,exportImage,dateshift,planningBooking,bookingText};
 })(typeof window!=='undefined'?window:globalThis);
