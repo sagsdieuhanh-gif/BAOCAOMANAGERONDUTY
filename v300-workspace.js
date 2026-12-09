@@ -77,7 +77,9 @@
        const departments=['DH','KTS','PVHK','KHO','QA_IT'].filter(canOpen).map(k=>button(main[k])).join('');
        return ['overview','sources'].filter(canOpen).map(k=>button(main[k])).join('')+
        (departments?'<details class="v300-nav-folder" open><summary>◎ &nbsp; CÁC PHÒNG</summary><div>'+departments+'</div></details>':'')+
-       ['analysis','report','shuttle'].filter(canOpen).map(k=>button(main[k])).join('')+
+       ['analysis','report'].filter(canOpen).map(k=>button(main[k])).join('')+
+       (['DH','ADMIN'].includes(role())?'<button type="button" data-v300-command="quick-shift-report" aria-label="Báo cáo nhanh ca trực – mở tab mới"><span class="v300-nav-icon">▤</span><span><strong>Báo cáo nhanh ca trực</strong><small>V32.2 · PNG / Excel / JSON ↗</small></span></button>':'')+
+       ['shuttle'].filter(canOpen).map(k=>button(main[k])).join('')+
        (canOpen('admin')?button(main.admin):'')+
        (canOpen('norms')?'<details class="v300-nav-folder v300-nav-tools"><summary>⚙ &nbsp; CÔNG CỤ PHỤ</summary><div>'+button(main.norms)+'</div></details>':'');
       })()+
@@ -1018,6 +1020,11 @@
    const route=e.target.closest('[data-v300-route]');if(route){go(route.dataset.v300Route);return}
    const command=e.target.closest('[data-v300-command]');if(!command)return;
    const cmd=command.dataset.v300Command;
+   if(cmd==='quick-shift-report'){
+     if(!user()||!['DH','ADMIN'].includes(role()))return;
+     window.open('./bao-cao-nhanh-ca-truc.html','_blank','noopener,noreferrer');
+     return;
+   }
    if(cmd==='add-cargo'){
      const side=command.dataset.side==='arrival'?'arrival':'departure';
      $('v320CargoBody'+side)?.insertAdjacentHTML('beforeend',cargoEntryRow({},side));
