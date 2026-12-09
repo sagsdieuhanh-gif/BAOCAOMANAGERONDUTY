@@ -17,7 +17,7 @@ try{browser=await chromium.launch({executablePath:cmd,headless:true,args:['--no-
  if(full)await p.locator('nav [data-tab="preview"]').click();
  await p.locator(target).click();
  await p.locator('#imageReady').waitFor({state:'visible'});
- await p.waitForFunction(()=>document.getElementById('imagePreview').naturalWidth===1440);
+ await p.waitForFunction(full=>!exportBusy&&document.getElementById('imagePreview').naturalWidth===1440&&document.getElementById('imageDownload').download.includes(full?'_DAY_DU_':'_NHANH_'),full);
  const download=await Promise.all([p.waitForEvent('download',{timeout:15000}),p.locator('#imageDownload').click()]).then(x=>x[0]);
  const name=download.suggestedFilename();assert.ok(name.endsWith('.png'));assert.ok(name.includes(full?'_DAY_DU_':'_NHANH_'));
  const bytes=fs.readFileSync(await download.path());assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.ok(bytes.length>1000);
