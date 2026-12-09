@@ -418,3 +418,7 @@ Khi thư viện đăng nhập không tải được, hệ thống tự thử ngu
 
 ## V3.64 – Booking trên ảnh sản lượng
 Booking quốc nội đi sử dụng tỷ lệ giả định lập kế hoạch 75–85%, đổi mỗi ngày, ổn định khi xuất lại cùng ngày. Đây không phải tỷ lệ booking đã xác nhận; số khách thực tế trong lịch vẫn giữ nguyên và được nêu riêng khi đủ nguồn. Không dùng tỷ lệ giả định để ghi đè số khách hoặc xác nhận báo cáo chính thức.
+
+
+## V3.65 – Câu thuyết minh theo mẫu ảnh
+Giữ nguyên câu “Booking các chuyến bay QN đi trung bình … khách/chuyến, tương ứng load khách khoảng …% config.” và câu tăng/giảm so với hôm nay. Tỷ lệ load dự kiến có ghi chú riêng, số khách lấy từ nguồn; ô thiếu nguồn hiện —.

@@ -1,3 +1,7 @@
+## V3.65 – Khôi phục nguyên văn thuyết minh ảnh sản lượng
+
+Dùng câu thuyết minh của ảnh mẫu, chỉ cập nhật ngày, số chuyến, số hiệu, giờ và số khách từ nguồn. Tỷ lệ load 75–85% theo ngày vẫn là mức dự kiến, ghi chú riêng ngoài câu mẫu; không dùng từ “giả định” trong ảnh. Thiếu số khách thì hiện —, không tạo số khách giả. Giữ Word/PDF và sửa đăng nhập V3.63.
+
 ## V3.64 – Booking giả định lập kế hoạch 75–85%
 
 Ảnh sản lượng riêng có mức giả định booking quốc nội đi 75–85%, thay đổi theo ngày bằng chu kỳ xáo trộn 11 mức, cùng ngày xuất lại giữ nguyên. Ghi rõ giả định kế hoạch/chưa xác nhận; không ghi vào dữ liệu nguồn hoặc báo cáo TGĐ Word/PDF, không thay thế số khách nguồn. Không tính giả định nếu không có chuyến quốc nội đi hoặc chưa xác định được số chuyến. Giữ bản sửa đăng nhập V3.63.
