@@ -307,16 +307,10 @@
    const defined=new Set(schema.flatMap(group=>group.parts.map(part=>part[0])));
    const extra=(staffRoles[u]||[]).filter(([code])=>!defined.has(code));
    const heading=u==='PVHK'?'PVHK – QUÂN SỐ THEO ĐỘI':'PVSĐ – QUÂN SỐ THEO BỘ PHẬN';
-   const shiftColumn=(shift,label)=>'<section class="v320-shift-card" aria-label="'+label+'">'+
-     '<h3>'+label+'</h3><div class="v320-shift-rows">'+schema.map(group=>
-       '<div class="v320-staff-group"><strong>'+H(group.label)+'</strong><div class="v320-staff-parts">'+
-       group.parts.map(([code,type])=>
-         '<label><span>'+H(type==='Chính'?'Số người':type)+'</span>'+
-         '<input type="number" min="0" max="9999" inputmode="numeric" '+
-           'aria-label="'+H(group.label+' '+(type==='Chính'?'nhân sự chính':type)+' '+label)+'" '+
-           'data-v300-staff="'+H(code)+'|'+shift+'" '+
-           'value="'+H(getStaff(u,code,shift)?.quantity??'')+'" placeholder="—"></label>'
-       ).join('')+'</div></div>').join('')+'</div></section>';
+   const compactRoster='<div class="v300-table-wrap"><table class="v300-table"><thead><tr><th>Bộ phận / nhóm</th><th>Ca sáng</th><th>Ca tối</th></tr></thead><tbody>'+
+     schema.flatMap(group=>group.parts.map(([code,type])=>'<tr><th scope="row">'+H(group.label)+(type==='Chính'?'':' · '+H(type))+'</th>'+
+       ['SÁNG','ĐÊM'].map(shift=>'<td><input type="number" min="0" max="9999" inputmode="numeric" aria-label="'+H(group.label+' '+type+' '+shift)+'" data-v300-staff="'+H(code)+'|'+shift+'" value="'+H(getStaff(u,code,shift)?.quantity??'')+'" placeholder="—"></td>').join('')+'</tr>'
+     )).join('')+'</tbody></table></div>';
    const extraHtml=extra.length?'<details class="v300-details v320-legacy-staff">'+
      '<summary>Các nhóm nhập theo cấu trúc cũ / bổ sung ('+extra.length+') – mở khi cần</summary>'+
      '<p class="v300-hint">Dữ liệu SKYONE tổng của bản trước không tự chia vào HLSĐ, HLNG hoặc PVTT. Chỉ nhập vào ô SKO mới khi đã xác nhận đúng bộ phận.</p>'+
@@ -328,7 +322,7 @@
      '</tbody></table></div></details>':'';
    return wrapPanel('01 · '+heading,
      'Nhập trực tiếp theo nhóm, tách CA SÁNG / CA TỐI; ô trống = chưa xác nhận, 0 = đã xác nhận bằng 0.',
-     '<div class="v320-roster-grid">'+shiftColumn('SÁNG','CA SÁNG')+shiftColumn('ĐÊM','CA TỐI')+'</div>'+
+     compactRoster+
      '<p class="v300-hint">SKO = SKYONE, TC = nhân sự tăng cường. Nhập riêng cho từng bộ phận; không cộng trùng hoặc suy đoán số người từ nhóm khác.</p>'+
      extraHtml+
      '<div class="v300-secondary-row"><button type="button" data-v300-command="copy-previous" data-unit="'+u+'">↶ Tham khảo hôm trước</button><span>Chỉ sao chép vào ô đang trống; kiểm tra lại trước khi lưu</span></div>');
@@ -602,10 +596,20 @@
      KHO:'Nhập booking CHUYẾN ĐI và CHUYẾN ĐẾN ở hai bảng riêng; chọn rõ KG/TẤN để tránh sai khối lượng. Các trường PCS và giờ sẵn sàng chỉ nhập khi có nguồn.',
      QA_IT:'Chỉ ghi vấn đề đã xác nhận về an toàn, FOD, thời tiết hoặc tồn tại ảnh hưởng ca.'
    };
-   const names=noteFields[u]||[],hasNotes=names.some(([k])=>
-     details[k]!=null&&String(details[k]).trim()!==''&&details[k]!=='PENDING');
-   const topicNames=root.SagsUnitReportV329?.TITLES||[];
-   const fields=names.map(([k,label,topic,column])=>{
+   const names=noteFields[u]||[];
+    // Primary input fields; other evidence keeps its original keys and report mapping.
+    const mainKeys={
+      DH:['stand_notes','peak_priority','escalation'],
+      KTS:['rolling_support','gse_risk'],
+      PVHK:['peak_staff','special_pax'],
+      KHO:['handover_priority','cargo_bottleneck'],
+      QA_IT:['weather_fod','open_capa','followup']
+    }[u]||[];
+    const primaryNames=names.filter(([key])=>mainKeys.includes(key));
+    const secondaryNames=names.filter(([key])=>!mainKeys.includes(key));
+    const secondaryFilled=secondaryNames.filter(([key])=>details[key]!=null&&String(details[key]).trim()!==''&&details[key]!=='PENDING').length;
+    const topicNames=root.SagsUnitReportV329?.TITLES||[];
+   const renderNoteFields=list=>list.map(([k,label,topic,column])=>{
      const value=details[k]??'',statusField=k==='a330_ready'||k==='b777_ready';
      const input=statusField?
        '<select data-v300-note="'+H(k)+'"><option value="">CHỜ XÁC NHẬN</option>'+
@@ -625,11 +629,11 @@
        '03 · ẢNH HƯỞNG VÀ PHƯƠNG ÁN PHỐI HỢP');
    const comments=wrapPanel(sectionTitle,
      'Chỉ nhập thông tin đơn vị đã xác nhận. Mỗi trường có vị trí xuất vào đúng mục báo cáo; ô trống không tự suy ra không phát sinh.',
-     '<details class="v300-details v311-advanced v329-note-details" '+(hasNotes||u==='QA_IT'?'open':'')+
-     '><summary>Thông tin bổ sung ('+(hasNotes?'đang có nội dung':'chưa nhập')+')</summary>'+
-     '<div class="v329-notes-grid">'+fields+'</div>'+
-     '<p class="v300-hint">Nội dung đã lưu chỉ thay đổi sau khi bấm LƯU & XÁC NHẬN PHÒNG. Dòng trống = chưa cung cấp, không phải 0.</p></details>');
-   const flights=getFlights(),dep=dataRows(),bays=flights.filter(x=>x.bay!=null).length;
+     '<div class="v329-notes-grid">'+renderNoteFields(primaryNames)+'</div>'+
+      (secondaryNames.length?'<details class="v300-details v311-advanced v329-note-details"><summary>Thông tin bổ sung khi có phát sinh ('+secondaryFilled+'/'+secondaryNames.length+' mục có nội dung)</summary>'+
+      '<div class="v329-notes-grid">'+renderNoteFields(secondaryNames)+'</div></details>':'')+
+      '<p class="v300-hint">Ô trống = chưa cung cấp. Nội dung đã lưu chỉ đổi sau khi xác nhận.</p>');
+    const flights=getFlights(),dep=dataRows(),bays=flights.filter(x=>x.bay!=null).length;
    const auto='<details class="v300-card v324-auto-summary"><summary>'+
      '<span><strong>DỮ LIỆU LỊCH BAY · TỰ ĐỘNG</strong><small>Không phải nhập lại thông tin chuyến bay</small></span>'+
      '<span class="v324-auto-pills"><b>'+H(flights.length||'—')+' cặp</b><b>'+H(bays)+'/'+H(flights.length)+' bãi</b>'+
@@ -640,12 +644,12 @@
      '<div><small>CHARTER (##)</small><strong>'+H(dep.filter(x=>x.charter).length)+'</strong></div></div></div></details>';
    const khoStaff='<details class="v329-optional-staff"><summary>Nhân sự Kho hàng theo ca (bổ sung khi có nguồn)</summary>'+
      roleInputs('KHO')+'</details>';
-   const workflow=u==='KHO'?issueFields(u)+khoStaff:roleInputs(u)+issueFields(u);
-   const previewBox='<section class="v300-card v329-preview-panel">'+
-     '<div class="v300-card-head"><div><h2>XEM TRƯỚC THÔNG TIN VÀO BÁO CÁO</h2>'+
-     '<p>Dữ liệu đang nhập sẽ được đưa vào các mục tương ứng sau khi LƯU & XÁC NHẬN PHÒNG.</p></div></div>'+
+   const equipment=u==='KTS'?'<details class="v300-details"><summary>GSE / thiết bị hạn chế – mở khi có thay đổi hoặc cần xem lại</summary>'+issueFields(u)+'</details>':issueFields(u);
+   const workflow=u==='KHO'?equipment+khoStaff:roleInputs(u)+equipment;
+   const previewBox='<details class="v300-card v329-preview-panel"><summary><strong>XEM TRƯỚC THÔNG TIN VÀO BÁO CÁO</strong></summary>'+
+     '<p>Dữ liệu đang nhập sẽ được đưa vào các mục tương ứng sau khi LƯU & XÁC NHẬN PHÒNG.</p>'+
      '<div id="v329UnitPreview" aria-live="polite"></div>'+
-     '<p class="v300-hint">Các chỉ tiêu lịch bay/giờ cao điểm lấy tự động từ nguồn; nội dung chưa lưu chưa xuất ra báo cáo.</p></section>';
+     '<p class="v300-hint">Các chỉ tiêu lịch bay/giờ cao điểm lấy tự động từ nguồn; nội dung chưa lưu chưa xuất ra báo cáo.</p></details>';
    $('v300Page').innerHTML='<div class="v300-dept-head v324-dept-head"><div><strong>'+H(tagUnit[u])+'</strong><small>Ngày '+H(date())+' · theo đúng phân quyền</small></div>'+smallState(plan?.status)+'</div>'+
      '<details class="v324-entry-help"><summary>Hướng dẫn nhập của phòng</summary><p>'+H(focus[u])+'</p></details>'+
      auto+workflow+comments+previewBox+
