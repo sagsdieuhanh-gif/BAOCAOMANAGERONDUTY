@@ -77,11 +77,11 @@
        const departments=['DH','KTS','PVHK','KHO','QA_IT'].filter(canOpen).map(k=>button(main[k])).join('');
        return ['overview','sources'].filter(canOpen).map(k=>button(main[k])).join('')+
        (departments?'<details class="v300-nav-folder" open><summary>◎ &nbsp; CÁC PHÒNG</summary><div>'+departments+'</div></details>':'')+
-       ['analysis','report','shuttle'].filter(canOpen).map(k=>(k==='shuttle'?(['DH','ADMIN'].includes(role())?'<button type="button" data-v300-command="quick-shift-report" aria-label="Báo cáo nhanh ca trực – mở tab mới"><span class="v300-nav-icon">▤</span><span><strong>Báo cáo nhanh ca trực</strong><small>V32.3 · PNG / Excel / PDF / JSON ↗</small></span></button>':''):'')+button(main[k])).join('')+
+       ['analysis','report','shuttle'].filter(canOpen).map(k=>(k==='shuttle'?(['DH','ADMIN'].includes(role())?'<button type="button" data-v300-command="quick-shift-report" aria-label="Báo cáo nhanh ca trực – mở tab mới"><span class="v300-nav-icon">▤</span><span><strong>Báo cáo nhanh ca trực</strong><small>V1.0 · PNG / Excel / PDF / JSON ↗</small></span></button>':''):'')+button(main[k])).join('')+
        (canOpen('admin')?button(main.admin):'')+
        (canOpen('norms')?'<details class="v300-nav-folder v300-nav-tools"><summary>⚙ &nbsp; CÔNG CỤ PHỤ</summary><div>'+button(main.norms)+'</div></details>':'');
       })()+
-      '</nav><div class="v300-side-bottom"><span>Quy trình: dữ liệu → nguy cơ → phương án</span><b id="v300Version">V3.67</b></div></aside>'+
+      '</nav><div class="v300-side-bottom"><span>Quy trình: dữ liệu → nguy cơ → phương án</span><b id="v300Version">V1.0</b></div></aside>'+
       '<div class="v300-main"><div class="v300-top"><div><span class="v300-kicker">DỰ BÁO ĐIỀU HÀNH · D+1</span>'+
       '<h1 id="v300Heading">Tổng quan ngày khai thác</h1><p id="v300Subheading">Thông tin cần chuẩn bị trước ngày khai thác.</p></div>'+
       '<div class="v300-tools"><div id="v300DaySlot"></div><button type="button" data-v300-command="refresh" class="v300-outline">↻ Đồng bộ</button></div></div>'+
