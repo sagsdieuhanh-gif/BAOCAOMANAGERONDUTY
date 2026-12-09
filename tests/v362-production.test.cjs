@@ -1,0 +1,7 @@
+'use strict';
+const assert=require('node:assert/strict');require('../v362-production.js');const api=globalThis.SagsProductionV362;
+const p={arrival_count:1,departure_count:2,flights:[{arrival:'VJ1',departure:'VJ2',arrival_route:'HAN-CXR',departure_route:'CXR-ICN',aircraft_type:'A330',sta_min:300,std_min:480,arrival_raw_no:'VJ1',departure_raw_no:'##VJ2'},{departure:'9G3',departure_route:'CXR-SGN',aircraft_type:'A321',std_min:1500,departure_raw_no:'9G3',departure_pax:180}]};
+const a=api.summarize(p);assert.deepEqual(a.totals,[1,1,0,1]);assert.equal(a.table.CHT[3],1);assert.equal(a.table.VJ[0],1);assert.equal(a.wideCounts[3],1);assert.equal(a.lastD.time,1500);assert.equal(a.paxAvg,180);assert.equal(api.dateshift('2026-12-10',-7),'2026-12-03');
+const old=JSON.parse(JSON.stringify(p));delete old.flights[0].arrival_raw_no;assert.equal(api.summarize(old).table.VJ[0],null);
+assert.throws(()=>api.summarize({...p,departure_count:3}),/không khớp/);
+console.log('PASS production report per-leg route, charter, midnight, old unknown, exact dates and source reconciliation');

@@ -81,7 +81,7 @@
        (canOpen('admin')?button(main.admin):'')+
        (canOpen('norms')?'<details class="v300-nav-folder v300-nav-tools"><summary>⚙ &nbsp; CÔNG CỤ PHỤ</summary><div>'+button(main.norms)+'</div></details>':'');
       })()+
-      '</nav><div class="v300-side-bottom"><span>Quy trình: dữ liệu → nguy cơ → phương án</span><b id="v300Version">V3.61</b></div></aside>'+
+      '</nav><div class="v300-side-bottom"><span>Quy trình: dữ liệu → nguy cơ → phương án</span><b id="v300Version">V3.62</b></div></aside>'+
       '<div class="v300-main"><div class="v300-top"><div><span class="v300-kicker">DỰ BÁO ĐIỀU HÀNH · D+1</span>'+
       '<h1 id="v300Heading">Tổng quan ngày khai thác</h1><p id="v300Subheading">Thông tin cần chuẩn bị trước ngày khai thác.</p></div>'+
       '<div class="v300-tools"><div id="v300DaySlot"></div><button type="button" data-v300-command="refresh" class="v300-outline">↻ Đồng bộ</button></div></div>'+
@@ -798,7 +798,7 @@
     '<div class="v300-report-controls"><button data-v300-command="preview" class="v300-primary">TẠO / CẬP NHẬT BẢN XEM TRƯỚC</button>'+
     (['DH','ADMIN'].includes(role())?'<button data-v300-command="word">XUẤT WORD</button><button data-v300-command="pdf">XUẤT PDF</button>'+
     '<label class="v315-pdf-toggle"><input id="v315WorkspaceHidePending" type="checkbox" checked> Ẩn thông tin chưa xác nhận khi xuất PDF</label>':'')+
-    (['DH','ADMIN'].includes(role())?'<button data-v300-command="archive-report">LƯU LỊCH SỬ</button>':'')+
+    (['DH','ADMIN'].includes(role())?'<button data-v300-command="archive-report">LƯU LỊCH SỬ</button><button class="v300-primary" data-v300-command="production-image">XUẤT ẢNH KẾ HOẠCH SẢN LƯỢNG</button>':'')+
     '</div><div id="v354History" class="v354-history"></div><div class="v300-report-preview" id="v300ReportPreview"><p class="v300-hint">Chọn tạo bản xem trước để tổng hợp số liệu hiện có.</p></div>');
    await previewReport();await loadReportHistory();
  }
@@ -822,6 +822,14 @@
      status('Đã tạo bản xem trước từ nguồn dữ liệu ngày '+date()+'.');
      if(['DH','ADMIN'].includes(role())){try{await root.SagsReportV19.archiveLatest();await loadReportHistory();}catch(e){status('Bản xem trước đã tạo, nhưng chưa lưu được lịch sử: '+e.message,true);}}
    }catch(e){dest.innerHTML='<div class="v300-error">CHƯA TẠO ĐƯỢC: '+H(e.message)+'</div>';status('Báo cáo chưa sẵn sàng: '+e.message,true)}
+ }
+ async function exportProductionImage(button){
+   if(!['DH','ADMIN'].includes(role())||button.disabled)return;
+   const day=date();button.disabled=true;
+   try{status('Đang tổng hợp lịch bay và dữ liệu so sánh…');
+     const result=await root.SagsProductionV362.exportImage(db(),day,()=>day===date()&&['DH','ADMIN'].includes(role()));
+     status('Đã xuất '+result.filename+(result.missing.length?' · Thiếu lịch sử '+result.missing.join(', '):'')+(result.unknown?' · Một số nhóm chưa đủ căn cứ phân loại.':''));
+   }catch(e){status('Chưa xuất được ảnh sản lượng: '+e.message,true);}finally{button.disabled=false;}
  }
  async function exportReport(ext){
    if(!['DH','ADMIN'].includes(role()))return;
@@ -1019,6 +1027,7 @@
    if(cmd==='copy-previous')copyPrevious(command.dataset.unit);
    if(cmd==='archive-report')saveReportHistory();
    if(cmd==='open-archive')openReportArchive(command.dataset.id);
+   if(cmd==='production-image')exportProductionImage(command);
    if(cmd==='preview')previewReport();
    if(cmd==='word')exportReport('docx');
    if(cmd==='pdf')exportReport('pdf');

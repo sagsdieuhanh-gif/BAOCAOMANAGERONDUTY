@@ -61,7 +61,7 @@
         seen.add(no);
         const t=time(row[start+5]);if(t===null)throw Error('Thiếu hoặc sai giờ '+which+' của '+no+' ở dòng '+(i+1));
         const rt=route(row[start+4]);if(!rt.includes('CXR'))issues.push(no+': chặng bay không có CXR ('+rt+').');
-        out.push({no,reg:reg(row[start+2]),rawReg:norm(row[start+2]),type:norm(row[start+3]),route:rt,
+        out.push({no,raw_no:norm(row[start+1]),charter:norm(row[start+1]).startsWith('##'),reg:reg(row[start+2]),rawReg:norm(row[start+2]),type:norm(row[start+3]),route:rt,
           t,pax:pax(row[start+6]),paxRaw:row[start+6]==null?'':String(row[start+6]).trim(),
           airline:airline(no),sheetRow:i+1,stand:null});
       }
@@ -134,8 +134,8 @@
       international_arrivals:known?arrs.length-domesticArr:null,
       international_departures:known?deps.length-domesticDep:null,
       flights:pairs,issues,
-      source_detail:{arrivals:arrs.map(x=>({flight:x.no,row:x.sheetRow,pax_raw:x.paxRaw})),
-        departures:deps.map(x=>({flight:x.no,row:x.sheetRow,pax_raw:x.paxRaw}))}};
+      source_detail:{arrivals:arrs.map(x=>({flight:x.no,raw_no:x.raw_no,charter:x.charter,type:x.type,route:x.route,t:x.t,pax:x.pax,row:x.sheetRow,pax_raw:x.paxRaw})),
+        departures:deps.map(x=>({flight:x.no,raw_no:x.raw_no,charter:x.charter,type:x.type,route:x.route,t:x.t,pax:x.pax,row:x.sheetRow,pax_raw:x.paxRaw}))}};
     return {meta,arrivals:arrs,departures:deps,payload,stats:{
       arrival_count:arrs.length,departure_count:deps.length,
       matched_reg:pairs.filter(x=>x.match_method==='REG').length,

@@ -1,3 +1,7 @@
+## V3.62 – Ảnh kế hoạch sản lượng CXR riêng
+
+Trong Báo cáo TGĐ thêm nút XUẤT ẢNH KẾ HOẠCH SẢN LƯỢNG (PNG), dùng chung lịch bay đã lưu. Đọc đúng ngày chọn, D-1 và D-7; ưu tiên Lần 2 nếu có, không xóa lịch sử. Mẫu ảnh bảng hãng, tàu thân rộng, biểu đồ 8 ngày chỉ vẽ mốc có nguồn, thuyết minh giờ đầu/cuối và booking đủ dữ liệu. Giữ dấu ## trong source_detail khi nhập LB mới; dữ liệu cũ mất dấu đánh dấu thiếu căn cứ, không tự suy diễn. Word/PDF không thay đổi.
+
 ## V3.61 – Chữ lớn, rõ và tương phản trên toàn bộ MANAGER
 
 Tăng chữ đăng nhập 18px, menu 16px, nhãn/bảng 15px, ô nhập 17px, nút 16px; quân số và giờ xe 24px, tổng 32px. Ô nhập nền trắng/chữ xanh đậm, kể cả Chrome autofill, hỗ trợ chế độ lễ hội và thường. CSS tải cuối, chỉ áp dụng màn hình; không đổi template Word/PDF/GIF. Giữ nguyên V3.60 không hiện giao diện cũ.
