@@ -38,10 +38,20 @@
    tokens.push(String(extra.count)+' '+extra.type);
   return tokens.join(' + ');
  }
+ // Sum only explicitly defined roster positions; exclude legacy aggregates.
+ // TC is an assignment count, not proof of a distinct employee.
+ function totals(rows,unit,shift){
+  const members=groups(rows,unit,shift).flatMap(g=>g.members);
+  if(!members.length)return null;
+  const known=members.filter(m=>m.count!=null);
+  if(!known.length)return null;
+  const count=known.reduce((sum,m)=>sum+m.count,0);
+  return {count,complete:known.length===members.length,missing:members.length-known.length};
+ }
  function legacy(rows,unit,shift){
   if(unit!=='KTS')return null;
   // Never presume legacy generic contractor is assigned to a specific task.
   return get(rows,'KTS','SKYONE_BAGGAGE',shift);
  }
- root.SagsStaffRosterV320={TEAMS,get,groups,pretty,legacy};
+ root.SagsStaffRosterV320={TEAMS,get,groups,pretty,legacy,totals};
 })(typeof window!=='undefined'?window:globalThis);

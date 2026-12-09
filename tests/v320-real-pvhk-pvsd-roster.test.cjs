@@ -84,3 +84,6 @@ assert.ok(ex.includes("staffLines.map(inner).join('\\n')"),'Word/PDF must preser
 assert.ok(ex.includes('.map(tableCellText)'));
 const style=fs.readFileSync('v300-workspace.css','utf8');
 assert.ok(style.includes('table.v318-staff-by-shift .v320-staff-line{display:block'));
+
+assert.deepEqual(schema.totals(raw,'PVHK','SÁNG'),{count:48,complete:true,missing:0});assert.deepEqual(schema.totals(raw,'PVHK','ĐÊM'),{count:48,complete:false,missing:1});assert.deepEqual(schema.totals(raw,'KTS','SÁNG'),{count:75,complete:false,missing:1});assert.equal(schema.totals(legacy,'KTS','SÁNG').count,75);assert.equal(schema.totals([],'KTS','SÁNG'),null);
+const counted=window.SagsReportV19.build(c);assert.equal(counted.staffByShift[1].rollup.morning,'48 người');assert.ok(counted.staffByShift[2].rollup.morning.includes('thiếu 1 ô xác nhận'));assert.ok(window.SagsReportV19.renderHtml(counted).includes('Cộng theo nhóm (gồm TC/SKO)'));

@@ -198,6 +198,18 @@
      };
      staffByShift[1].groups=fill('PVHK');
      staffByShift[2].groups=fill('KTS');
+     for(const [index,code] of [[1,'PVHK'],[2,'KTS']]){
+       if(typeof roster.totals!=='function')continue;
+       const value=shift=>{
+         const t=roster.totals(c.staff||[],code,shift);
+         if(!t)return null;
+         return t.count+' người'+(t.complete?'':' (thiếu '+t.missing+' ô xác nhận)');
+       };
+       // The PVSĐ roster includes TC/SKO assignments; do not call the sum
+       // a unique headcount or add any overlapping legacy totals.
+       staffByShift[index].rollup={name:code==='KTS'?'Cộng theo nhóm (gồm TC/SKO)':'Tổng theo nhóm',
+         morning:value('SÁNG'),night:value('ĐÊM'),formatted:true};
+     }
      const legacyMorning=roster.legacy(c.staff||[],'KTS','SÁNG');
      const legacyNight=roster.legacy(c.staff||[],'KTS','ĐÊM');
      if(legacyMorning!=null||legacyNight!=null)
@@ -557,7 +569,7 @@
     '<table class="v318-staff-by-shift"><thead><tr><th>Bộ phận</th><th>CA SÁNG</th><th>CA TỐI</th></tr></thead><tbody>'+
       (data.staffByShift||[]).map(x=>'<tr><th scope="row">'+esc(x.label)+'</th>'+
         ['morning','night'].map(shift=>'<td class="v318-staff-shift-cell">'+
-          x.groups.map(g=>'<span class="v318-staff-inline v320-staff-line"><b>'+esc(g.name)+':</b> '+
+          [...x.groups,...(x.rollup?[x.rollup]:[])].map(g=>'<span class="v318-staff-inline v320-staff-line"><b>'+esc(g.name)+':</b> '+
             (g[shift]==null?'CHỜ XÁC NHẬN':esc(g[shift])+(g.formatted?'':' người'))+'</span>').join('')+
         '</td>').join('')+'</tr>').join('')+
       '</tbody></table>'+

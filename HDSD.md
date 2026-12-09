@@ -422,3 +422,7 @@ Booking quốc nội đi sử dụng tỷ lệ giả định lập kế hoạch 
 
 ## V3.65 – Câu thuyết minh theo mẫu ảnh
 Giữ nguyên câu “Booking các chuyến bay QN đi trung bình … khách/chuyến, tương ứng load khách khoảng …% config.” và câu tăng/giảm so với hôm nay. Tỷ lệ load dự kiến có ghi chú riêng, số khách lấy từ nguồn; ô thiếu nguồn hiện —.
+
+
+## V3.66 – Tổng quân số theo ca
+Trong báo cáo TGĐ, PVHK và PVSĐ có dòng cộng theo nhóm ở mỗi ca. PVSĐ gồm các vị trí TC/SKO, không phải tổng nhân sự duy nhất nếu có người kiêm nhiệm. Ô thiếu xác nhận được ghi rõ; tổng tạm tính chỉ cộng các số đã xác nhận. ĐH và Kho hàng giữ số tổng đã xác nhận từ phòng.
