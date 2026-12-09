@@ -1,3 +1,7 @@
+## V3.63 – Khôi phục thư viện đăng nhập tự động
+
+Giữ Supabase SDK 2.50.0; nếu thư viện chính lỗi, thử lại URL cục bộ mới, dùng bản sao cục bộ và cuối cùng CDN đúng phiên bản. Chỉ tạo một client, không thay đổi quyền, mật khẩu hay dữ liệu. Nút ĐĂNG NHẬP thử lại khi lỗi tải thư viện. Workflow kiểm tra hai bản SDK giống hệt và kiểm thử lỗi tải giả lập trên tablet. Giữ chức năng ảnh sản lượng V3.62.
+
 ## V3.62 – Ảnh kế hoạch sản lượng CXR riêng
 
 Trong Báo cáo TGĐ thêm nút XUẤT ẢNH KẾ HOẠCH SẢN LƯỢNG (PNG), dùng chung lịch bay đã lưu. Đọc đúng ngày chọn, D-1 và D-7; ưu tiên Lần 2 nếu có, không xóa lịch sử. Mẫu ảnh bảng hãng, tàu thân rộng, biểu đồ 8 ngày chỉ vẽ mốc có nguồn, thuyết minh giờ đầu/cuối và booking đủ dữ liệu. Giữ dấu ## trong source_detail khi nhập LB mới; dữ liệu cũ mất dấu đánh dấu thiếu căn cứ, không tự suy diễn. Word/PDF không thay đổi.

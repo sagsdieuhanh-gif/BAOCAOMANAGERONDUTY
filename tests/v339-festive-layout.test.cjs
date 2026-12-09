@@ -37,7 +37,8 @@ assert.ok(css.includes("url('./assets/holiday/banner.webp') right top/46% auto")
 assert.ok(css.includes('max-width:none!important'),'Old fixed 1680px cap removed');
 assert.ok(css.includes("url('./assets/holiday/banner.webp') right center"),'Home uses E-Report banner without old SAGS vehicle lettering');
 assert.ok(index.includes('./vendor/supabase.js?v='+release.slice(1)),'Login uses local pinned Supabase bundle, not external CDN');
-assert.ok(!index.includes('cdn.jsdelivr.net/npm/@supabase/supabase-js'),'External auth dependency removed');
+assert.ok(index.includes('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js'),'Only pinned CDN emergency fallback');
+assert.ok(index.includes('ensureManagerClient()')&&index.includes('./supabase-auth-fallback.js'));
 assert.ok(index.includes('function showLoginScreen()')&&index.includes("classList.remove('v300-ready')"),
   'Auth failures and logout recover the clean login layout');
 assert.ok(work.includes("document.body.classList.add('v300-ready')"),

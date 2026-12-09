@@ -410,3 +410,7 @@ Sau đăng nhập chỉ sử dụng menu MANAGER mới. Các màn hình cũ khô
 
 ## V3.62 – Ảnh kế hoạch sản lượng
 Nhập Excel lịch bay ngày mai theo quy trình hiện tại. Mở Báo cáo TGĐ, chọn XUẤT ẢNH KẾ HOẠCH SẢN LƯỢNG để tải PNG riêng. Tự lấy lịch ngày trước và cùng thứ tuần trước từ lịch sử. Các ngày thiếu nguồn không vẽ cột; ký hiệu — là thiếu căn cứ. Nếu lịch cũ mất dấu charter, dùng nguồn đã xác nhận có đủ thông tin để đối chiếu. Không tự tính tỷ lệ load khi thiếu config ghế.
+
+
+## V3.63 – Khôi phục đăng nhập
+Khi thư viện đăng nhập không tải được, hệ thống tự thử nguồn dự phòng; nếu mạng vẫn lỗi, bấm ĐĂNG NHẬP để thử lại. Không cần reset mật khẩu. Dữ liệu và chức năng ảnh sản lượng giữ nguyên.

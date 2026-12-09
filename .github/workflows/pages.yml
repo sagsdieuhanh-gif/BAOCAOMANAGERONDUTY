@@ -34,6 +34,7 @@ jobs:
           mkdir -p vendor
           cp node_modules/@supabase/supabase-js/dist/umd/supabase.js vendor/supabase.js
           test -s vendor/supabase.js
+          cp vendor/supabase.js supabase-auth-fallback.js
           node tests/v339-browser-ui.test.cjs
       - name: Save browser QA screenshots
         if: always()
@@ -58,6 +59,8 @@ jobs:
           test -s _site/assets/holiday/banner.webp
           test -s _site/assets/branding/logo.png
           test -s _site/vendor/supabase.js
+          test -s _site/supabase-auth-fallback.js
+          cmp _site/vendor/supabase.js _site/supabase-auth-fallback.js
           # Licensed mastered recordings. Keep music optional if an upstream host is unavailable.
           mkdir -p _site/assets/holiday/music
           fetch_music() {

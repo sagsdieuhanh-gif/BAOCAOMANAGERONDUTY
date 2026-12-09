@@ -48,11 +48,16 @@ const dir=path.join(root,'tests','ui-artifacts');fs.mkdirSync(dir,{recursive:tru
    await context.route('**/cdn.jsdelivr.net/**',r=>r.fulfill({
      status:200,contentType:'text/javascript',body:'window.supabase=undefined;'}));
    await context.route('**/supabase.co/**',r=>r.abort());
+   // Simulate a failed first SDK request and local retry; recover using the identical bundled fallback.
+   let sdkBlocked=0;
+   if(label==='tablet')await context.route('**/vendor/supabase.js?**',r=>{sdkBlocked++;return r.fulfill({status:404,body:'Not found'});});
    const page=await context.newPage(),runtimeErrors=[];
    page.on('pageerror',e=>runtimeErrors.push(String(e)));
    const origin='http://127.0.0.1:'+port;
    // Real app: login with no external authentication or data connections.
    await page.goto(origin+'/index.html',{waitUntil:'load',timeout:25000});
+   await page.waitForFunction(()=>typeof window.supabase?.createClient==='function'&&typeof sb!=='undefined'&&!!sb,{},{timeout:20000});
+   if(label==='tablet')assert.ok(sdkBlocked>=2,'Primary SDK and retry must fail before bundled fallback succeeds');
    await page.waitForTimeout(180);
    if(label==='desktop'){
     const gif=await page.evaluate(async()=>{
