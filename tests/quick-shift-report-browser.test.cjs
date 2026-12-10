@@ -11,7 +11,25 @@ try{browser=await chromium.launch({executablePath:cmd,headless:true,args:['--no-
  const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
  await p.goto('http://127.0.0.1:'+server.address().port+'/bao-cao-nhanh-ca-truc.html');
  assert.ok((await p.locator('header').innerText()).includes('V1.0'));
- await p.evaluate(()=>{let r=blank();r.date='2026-12-09';r.reporter='QA - DỮ LIỆU MÔ PHỎNG';r.items.forEach((x,i)=>x.status=ITEMS[i][2][0]);r.criteria.forEach(x=>x.result='Phù hợp');load(r)});
+ await p.evaluate(()=>{let r=blank();r.date='2026-12-09';r.reporter='QA - DỮ LIỆU MÔ PHỎNG';load(r)});
+ assert.equal(await p.evaluate(()=>current.items.filter(x=>x.status).length+current.criteria.filter(x=>x.result).length),0,'No automatic positive confirmation');
+ await p.locator('[data-fast-kind="item"][data-fast-index="1"] .fast-option.exception').click();
+ await p.locator('#n1').fill('QA: tình huống mô phỏng');
+ await p.locator('[data-fast-kind="criterion"][data-fast-index="0"] .fast-option.exception').click();
+ await p.locator('#r0').fill('QA: nhận xét mô phỏng');
+ await p.locator('[data-fast-kind="criterion"][data-fast-index="1"] [data-fast-note-toggle]').click();
+ await p.locator('#r1').fill('QA: phải xác nhận riêng');
+ p.once('dialog',d=>d.dismiss());await p.locator('#confirmAllRemaining').click();
+ assert.equal(await p.evaluate(()=>current.criteria.filter(x=>x.result).length),1,'Cancel must preserve pending');
+ p.once('dialog',d=>d.accept());await p.locator('#confirmAllRemaining').click();
+ const result=await p.evaluate(()=>({items:current.items.map(x=>x.status),criteria:current.criteria.map(x=>x.result),errors:validate(current),remarks:current.criteria.map(x=>x.remark)}));
+ assert.equal(result.items[1],'Có chuyến delayed');assert.equal(result.criteria[0],'Không phù hợp');
+ assert.equal(result.criteria[1],'');assert.equal(result.remarks[1],'QA: phải xác nhận riêng');assert.ok(result.errors.length);
+ await p.locator('[data-fast-kind="criterion"][data-fast-index="1"] .fast-option:not(.exception)').click();
+ assert.equal(await p.evaluate(()=>validate(current).length),0);
+ assert.equal(await p.evaluate(()=>conclusion(current).status),'Không phù hợp');
+ assert.ok(await p.locator('#n1').isVisible());assert.ok(!(await p.locator('#n0').isVisible()));
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'Mobile layout must not overflow horizontally');
  for(const full of [false,true]){
  const target=full?'#pngFull':'#pngQuick';
  if(full)await p.locator('nav [data-tab="preview"]').click();
