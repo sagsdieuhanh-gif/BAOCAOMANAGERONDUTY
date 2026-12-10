@@ -233,7 +233,8 @@
 <script src="./vendor/supabase.js?v=3.67"></script>
 <script>
 'use strict';
-const APP_VERSION='V1.0';
+const APP_VERSION='V3.67';
+const DISPLAY_VERSION='V1.0';
 const ENDPOINT='https://ivixjhwghprfxdtaupxc.supabase.co', PUBKEY='sb_publishable_St8XpAnKgrRm9ItpWmwQXQ_micQk6zm';
 const E=id=>document.getElementById(id), h=s=>String(s??'').replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]));
 let sb=null,sdkPromise=null;
@@ -386,7 +387,7 @@ async function cancelManagerPasswordChange(){
 async function init(){if(!sb)return E('authErr').textContent='Cần có kết nối Internet.';const {data:{user}}=await sb.auth.getUser();me=user;if(!me){showLoginScreen();return}if(me.app_metadata?.rns_must_change_password===true){
    showManagerPasswordChange(me);
    return;
- }const {data:member,error}=await sb.from('ops_members').select('unit,display_name,active').eq('user_id',me.id).maybeSingle();if(error||!member?.active){E('authErr').textContent='Tài khoản chưa được cấp quyền dự báo. Liên hệ quản trị.';showLoginScreen();return}unit=member.unit;E('signout').classList.remove('hidden');E('sessionLabel').textContent=`${member.display_name||me.email} – ${unit}`;E('appVersion').textContent=APP_VERSION;E('appVersion').classList.remove('hidden');E('adminTab').classList.toggle('hidden',unit!=='ADMIN');E('release').classList.toggle('hidden',!canEdit(['DH','ADMIN']));E('saveGse').disabled=!canEdit(['KTS','ADMIN']);E('saveStaff').disabled=unit==='VIEWER';E('saveControls').disabled=!canEdit(['DH','ADMIN']);E('saveDraft').disabled=!canEdit(['DH','ADMIN']);managerRestoreDate();
+ }const {data:member,error}=await sb.from('ops_members').select('unit,display_name,active').eq('user_id',me.id).maybeSingle();if(error||!member?.active){E('authErr').textContent='Tài khoản chưa được cấp quyền dự báo. Liên hệ quản trị.';showLoginScreen();return}unit=member.unit;E('signout').classList.remove('hidden');E('sessionLabel').textContent=`${member.display_name||me.email} – ${unit}`;E('appVersion').textContent=DISPLAY_VERSION;E('appVersion').classList.remove('hidden');E('adminTab').classList.toggle('hidden',unit!=='ADMIN');E('release').classList.toggle('hidden',!canEdit(['DH','ADMIN']));E('saveGse').disabled=!canEdit(['KTS','ADMIN']);E('saveStaff').disabled=unit==='VIEWER';E('saveControls').disabled=!canEdit(['DH','ADMIN']);E('saveDraft').disabled=!canEdit(['DH','ADMIN']);managerRestoreDate();
  // Never expose the compatibility DOM while waiting for data or scripts.
  if(window.SagsWorkspaceV300?.mount()!==true){showLoginScreen();E('authErr').textContent='Không tải được giao diện MANAGER mới. Vui lòng tải lại trang.';return;}
  E('authpanel').classList.add('hidden');E('app').classList.remove('hidden');
